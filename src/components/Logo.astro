@@ -1,0 +1,23 @@
+---
+// Logotipo JANO Media: la "A" contiene una puerta naranja (Jano, dios de las puertas
+// y los comienzos: "una puerta a otras miradas"). SVG en línea para que sea nítido,
+// liviano y herede el color del texto (modo claro/oscuro).
+interface Props { descriptor?: boolean; class?: string; title?: string }
+const { descriptor = true, class: cls = '', title = 'JANO Media' } = Astro.props;
+const h = descriptor ? 128 : 96;
+---
+<svg class={`logo ${cls}`} viewBox={`0 0 340 ${h}`} role="img" aria-label={title} xmlns="http://www.w3.org/2000/svg">
+  <g fill="currentColor">
+    <path d="M22 8H64V66C64 84 54 92 36 92H14V74H33C41 74 44 70 44 62V26H22Z"/>
+    <path d="M76 92L106 8H126L156 92H135L116 36L97 92Z"/>
+    <path d="M170 92V8H190L219 56V8H238V92H218L189 44V92Z"/>
+    <path fill-rule="evenodd" d="M294 6C318 6 336 26 336 50C336 74 318 94 294 94C270 94 252 74 252 50C252 26 270 6 294 6ZM294 26C282 26 273 36 273 50C273 64 282 74 294 74C306 74 315 64 315 50C315 36 306 26 294 26Z"/>
+  </g>
+  <path fill="var(--jano-orange, #E8590C)" d="M109 92V67Q109 59 116 59Q123 59 123 67V92Z"/>
+  {descriptor && (
+    <>
+      <rect x="14" y="108" width="322" height="2" fill="var(--jano-orange, #E8590C)"/>
+      <text x="182" y="126" text-anchor="middle" font-family="Inter Variable, Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="14" fill="currentColor">MEDIA</text>
+    </>
+  )}
+</svg>

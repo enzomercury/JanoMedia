@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { getArticles, tagSlug } from '../../lib/content';
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  const map = new Map<string, { name: string; items: typeof articles }>();
+  for (const a of articles) for (const t of a.data.tags) {
+    const k = tagSlug(t);
+    if (!k) continue;
+    if (!map.has(k)) map.set(k, { name: t, items: [] });
+    map.get(k)!.items.push(a);
+  }
+  return [...map.entries()].map(([tag, v]) => ({ params: { tag }, props: v }));
+}
+const { name, items } = Astro.props;
+---
+<Base title={`Etiqueta: ${name}`} description={`Publicaciones de JANO Media sobre ${name}.`}>
+  <div class="container">
+    <header class="page-header"><div class="kicker"><a href="/etiquetas/">Etiquetas</a></div><h1 class="headline">{name}</h1><p class="desc">{items.length} publicaciones</p></header>
+    <div class="list-grid">{items.map((a) => <ArticleCard article={a} headingLevel={2} />)}</div>
+  </div>
+</Base>

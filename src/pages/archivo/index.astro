@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import Archive from '../../components/Archive.astro';
+import { ARCHIVE_PER_PAGE as PER_PAGE, getArticles } from '../../lib/content';
+const all = await getArticles();
+---
+<Base title="Archivo de publicaciones" description="Archivo histórico de todas las publicaciones de JANO Media, ordenadas por fecha.">
+  <Archive items={all.slice(0, PER_PAGE)} page={1} totalPages={Math.max(1, Math.ceil(all.length / PER_PAGE))} total={all.length} />
+</Base>

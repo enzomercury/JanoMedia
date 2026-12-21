@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 128" role="img" aria-labelledby="t">
+  <title id="t">JANO Media</title>
+  <g fill="#14110F">
+    <path d="M22 8H64V66C64 84 54 92 36 92H14V74H33C41 74 44 70 44 62V26H22Z"/>
+    <path d="M76 92L106 8H126L156 92H135L116 36L97 92Z"/>
+    <path d="M170 92V8H190L219 56V8H238V92H218L189 44V92Z"/>
+    <path fill-rule="evenodd" d="M294 6C318 6 336 26 336 50C336 74 318 94 294 94C270 94 252 74 252 50C252 26 270 6 294 6ZM294 26C282 26 273 36 273 50C273 64 282 74 294 74C306 74 315 64 315 50C315 36 306 26 294 26Z"/>
+  </g>
+  <path fill="#E8590C" d="M109 92V67Q109 59 116 59Q123 59 123 67V92Z"/>
+  <rect x="14" y="108" width="322" height="2" fill="#E8590C"/>
+  <text x="182" y="126" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="14" fill="#14110F">MEDIA</text>
+</svg>

@@ -1,0 +1,45 @@
+---
+import Icon from './Icon.astro';
+interface Props { url: string; title: string; compact?: boolean }
+const { url, title, compact = false } = Astro.props;
+const u = encodeURIComponent(url);
+const t = encodeURIComponent(title);
+const links = [
+  { name: 'whatsapp', label: 'Compartir en WhatsApp', href: `https://wa.me/?text=${t}%20${u}` },
+  { name: 'facebook', label: 'Compartir en Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
+  { name: 'x', label: 'Compartir en X', href: `https://x.com/intent/post?text=${t}&url=${u}` },
+  { name: 'telegram', label: 'Compartir en Telegram', href: `https://t.me/share/url?url=${u}&text=${t}` },
+  { name: 'linkedin', label: 'Compartir en LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
+  { name: 'mail', label: 'Enviar por correo', href: `mailto:?subject=${t}&body=${u}` },
+];
+---
+<div class="share-buttons" data-share data-url={url} data-title={title}>
+  {!compact && <span class="label">Compartir</span>}
+  {links.map((l) => (
+    <a href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.label} title={l.label}><Icon name={l.name} /></a>
+  ))}
+  <button type="button" data-copy aria-label="Copiar enlace" title="Copiar enlace"><Icon name="link" /></button>
+  <button type="button" data-native hidden aria-label="Más opciones para compartir" title="Más opciones"><Icon name="share" /></button>
+  <span class="copied" role="status" aria-live="polite"></span>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-share]').forEach((box) => {
+    const url = box.dataset.url!;
+    const title = box.dataset.title!;
+    const status = box.querySelector('.copied')!;
+    box.querySelector('[data-copy]')?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        status.textContent = 'Enlace copiado';
+      } catch {
+        status.textContent = url;
+      }
+      setTimeout(() => (status.textContent = ''), 2500);
+    });
+    const native = box.querySelector<HTMLButtonElement>('[data-native]')!;
+    if ('share' in navigator) {
+      native.hidden = false;
+      native.addEventListener('click', () => navigator.share({ title, url }).catch(() => {}));
+    }
+  });
+</script>

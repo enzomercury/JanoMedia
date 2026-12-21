@@ -1,0 +1,30 @@
+---
+import ArticleCard from './ArticleCard.astro';
+import Pagination from './Pagination.astro';
+import type { Article, Section } from '../lib/content';
+interface Props { section: Section; items: Article[]; page: number; totalPages: number }
+const { section, items, page, totalPages } = Astro.props;
+const [first, ...rest] = items;
+---
+<div class="container">
+  <header class="page-header section-hero" style={`--accent:${section.data.color}`}>
+    <div class="kicker">Sección</div>
+    <h1 class="headline">{section.data.name}</h1>
+    {section.data.description && <p class="desc">{section.data.description}</p>}
+  </header>
+  {items.length === 0 ? (
+    <div class="empty-state"><p>Todavía no hay publicaciones en esta sección.</p></div>
+  ) : (
+    <>
+      {page === 1 && first && (
+        <div class="hero" style="margin-bottom:2.5rem;grid-template-columns:minmax(0,1fr)">
+          <ArticleCard article={first} variant="lead" showSection={false} eager headingLevel={2} />
+        </div>
+      )}
+      <div class="list-grid">
+        {(page === 1 ? rest : items).map((a) => <ArticleCard article={a} showSection={false} headingLevel={2} />)}
+      </div>
+    </>
+  )}
+  <Pagination base={`/${section.id}/`} page={page} totalPages={totalPages} />
+</div>

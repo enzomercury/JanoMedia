@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Buscar" description="Buscador de noticias de JANO Media." noindex>
+  <div class="container">
+    <header class="page-header"><div class="kicker">JANO Media</div><h1 class="headline">Buscar noticias</h1></header>
+    <div class="search-page" id="search"></div>
+    <noscript><p>El buscador necesita JavaScript. También podés recorrer el <a href="/archivo/">archivo</a>.</p></noscript>
+    <p class="meta" style="margin-top:2rem">¿No encontrás lo que buscás? Recorré el <a href="/archivo/">archivo completo</a> o las <a href="/etiquetas/">etiquetas</a>.</p>
+  </div>
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    (function () {
+      var el = document.getElementById('search');
+      if (typeof PagefindUI === 'undefined') {
+        el.innerHTML = '<p class="empty-state">El índice de búsqueda todavía no está disponible. Se genera al publicar el sitio.</p>';
+        return;
+      }
+      var ui = new PagefindUI({
+        element: '#search', showSubResults: true, showImages: true, resetStyles: false,
+        translations: { placeholder: 'Buscar en JANO Media', zero_results: 'No hay resultados para [SEARCH_TERM]', many_results: '[COUNT] resultados para [SEARCH_TERM]', one_result: '1 resultado para [SEARCH_TERM]', filters_label: 'Filtros', load_more: 'Ver más resultados', clear_search: 'Borrar', search_label: 'Buscar en el sitio' },
+      });
+      var input = document.querySelector('.pagefind-ui__search-input');
+      if (input) input.setAttribute('aria-label', 'Buscar en JANO Media');
+      var q = new URLSearchParams(location.search).get('q');
+      if (q) ui.triggerSearch(q);
+    })();
+  </script>
+</Base>

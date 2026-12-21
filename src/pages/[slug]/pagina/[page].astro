@@ -1,0 +1,23 @@
+---
+// Paginación de secciones: /uruguay/pagina/2/
+import Base from '../../../layouts/Base.astro';
+import SectionListing from '../../../components/SectionListing.astro';
+import { getArticles, getSections, PER_PAGE } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const sections = await getSections();
+  const articles = await getArticles();
+  return sections.flatMap((section) => {
+    const items = articles.filter((a) => a.data.section === section.id);
+    const totalPages = Math.ceil(items.length / PER_PAGE);
+    return Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => {
+      const page = i + 2;
+      return { params: { slug: section.id, page: String(page) }, props: { section, items: items.slice((page - 1) * PER_PAGE, page * PER_PAGE), page, totalPages } };
+    });
+  });
+}
+const { section, items, page, totalPages } = Astro.props;
+---
+<Base title={`${section.data.name} — página ${page}`} description={section.data.description}>
+  <SectionListing section={section} items={items} page={page} totalPages={totalPages} />
+</Base>

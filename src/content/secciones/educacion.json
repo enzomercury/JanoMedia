@@ -1,0 +1,11 @@
+{
+  "name": "Educación",
+  "description": "Aulas, políticas educativas, docentes y estudiantes: la educación como herramienta de emancipación.",
+  "color": "#B26A00",
+  "order": 9,
+  "menu": true,
+  "home": true,
+  "home_layout": "destacada",
+  "home_count": 4,
+  "image": ""
+}

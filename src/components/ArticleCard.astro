@@ -1,0 +1,48 @@
+---
+import { articleUrl, formatLabel, getAuthorsMap, getSectionMap, sectionUrl, summary, type Article } from '../lib/content';
+import { formatShort, formatTime } from '../lib/format';
+import Thumb from './Thumb.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  article: Article;
+  variant?: 'lead' | 'default' | 'horizontal' | 'text';
+  showImage?: boolean;
+  showDek?: boolean;
+  showSection?: boolean;
+  eager?: boolean;
+  headingLevel?: 2 | 3 | 4;
+}
+const { article, variant = 'default', showImage = true, showDek = variant === 'lead' || variant === 'default', showSection = true, eager = false, headingLevel = 3 } = Astro.props;
+const sections = await getSectionMap();
+const authors = await getAuthorsMap();
+const section = sections.get(article.data.section)!;
+const author = authors.get(article.data.authors[0]);
+const H = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
+const fmt = article.data.format;
+const showFormat = fmt !== 'noticia';
+const mediaBadge = fmt === 'podcast' || article.data.audio ? 'headphones' : fmt === 'video' || article.data.video ? 'play' : null;
+const isToday = Date.now() - article.data.date.getTime() < 20 * 3600e3;
+---
+<article class={`card card--${variant}`} style={`--accent:${section.data.color}`}>
+  {showImage && variant !== 'text' && (
+    <>
+      <Thumb article={article} eager={eager} />
+      {mediaBadge && <span class="badge"><Icon name={mediaBadge} />{mediaBadge === 'play' ? 'Video' : 'Audio'}</span>}
+    </>
+  )}
+  <div class="body">
+    {(showSection || showFormat) && (
+      <div class="kicker">
+        {showSection && <a href={sectionUrl(section)}>{section.data.name}</a>}
+        {showFormat && <span class="format">{formatLabel(fmt)}</span>}
+      </div>
+    )}
+    <H class="headline"><a href={articleUrl(article)}>{article.data.title}</a></H>
+    {showDek && <p class="dek">{summary(article, variant === 'lead' ? 240 : 150)}</p>}
+    <div class="meta">
+      {author && variant !== 'horizontal' && <span>Por {author.data.name}</span>}
+      <time datetime={article.data.date.toISOString()}>{isToday ? formatTime(article.data.date) : formatShort(article.data.date)}</time>
+    </div>
+  </div>
+</article>

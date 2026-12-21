@@ -1,0 +1,11 @@
+{
+  "name": "Cultura",
+  "description": "Música, literatura, cine, patrimonio e identidad fronteriza. Las expresiones que nos cuentan.",
+  "color": "#AD1457",
+  "order": 7,
+  "menu": true,
+  "home": true,
+  "home_layout": "destacada",
+  "home_count": 4,
+  "image": ""
+}

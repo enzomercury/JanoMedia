@@ -1,0 +1,37 @@
+---
+// Espacio publicitario. Las campañas se cargan desde el CMS (colección Publicidad).
+// Las fechas se verifican al compilar y también en el navegador, para que una
+// campaña vencida desaparezca aunque el sitio no se haya vuelto a compilar.
+import { BUILD_TIME, getAds } from '../lib/content';
+interface Props { slot: 'portada' | 'articulo' }
+const { slot } = Astro.props;
+const ads = (await getAds()).filter(
+  (a) => a.data.slot === slot && a.data.enabled && (!a.data.end || a.data.end.getTime() + 864e5 > BUILD_TIME.getTime()),
+);
+---
+{ads.length > 0 && (
+  <aside class="ad-slot" aria-label="Publicidad" data-ad-slot>
+    <div class="label">Publicidad</div>
+    {ads.map((a) => (
+      <div data-ad data-start={a.data.start?.toISOString() ?? ''} data-end={a.data.end ? new Date(a.data.end.getTime() + 864e5).toISOString() : ''} hidden>
+        {a.data.url ? (
+          <a href={a.data.url} target="_blank" rel="sponsored noopener noreferrer"><img src={a.data.image} alt={a.data.alt} loading="lazy" /></a>
+        ) : (
+          <img src={a.data.image} alt={a.data.alt} loading="lazy" />
+        )}
+      </div>
+    ))}
+  </aside>
+)}
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ad-slot]').forEach((slot) => {
+    const now = Date.now();
+    const valid = [...slot.querySelectorAll<HTMLElement>('[data-ad]')].filter((ad) => {
+      const s = ad.dataset.start ? Date.parse(ad.dataset.start) : -Infinity;
+      const e = ad.dataset.end ? Date.parse(ad.dataset.end) : Infinity;
+      return now >= s && now < e;
+    });
+    if (!valid.length) return slot.remove();
+    valid[Math.floor(Math.random() * valid.length)].hidden = false;
+  });
+</script>

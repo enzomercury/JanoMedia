@@ -1,0 +1,82 @@
+---
+// Página de sección (p. ej. /uruguay/) o página institucional (p. ej. /quienes-somos/).
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import SectionListing from '../../components/SectionListing.astro';
+import Avatar from '../../components/Avatar.astro';
+import { authorUrl, getArticles, getSections, PER_PAGE } from '../../lib/content';
+import { assertSlug } from '../../lib/routes';
+import { formatDate } from '../../lib/format';
+import { site } from '../../lib/settings';
+
+
+export async function getStaticPaths() {
+  const sections = await getSections();
+  const pages = await getCollection('paginas');
+  const seen = new Set<string>();
+  for (const s of [...sections.map((x) => ['La sección', x.id]), ...pages.map((x) => ['La página', x.id])]) {
+    assertSlug(s[0], s[1]);
+    if (seen.has(s[1])) throw new Error(`Hay una sección y una página con la misma dirección: "${s[1]}".`);
+    seen.add(s[1]);
+  }
+  const articles = await getArticles();
+  return [
+    ...sections.map((section) => {
+      const items = articles.filter((a) => a.data.section === section.id);
+      return { params: { slug: section.id }, props: { kind: 'section' as const, section, items: items.slice(0, PER_PAGE), total: items.length } };
+    }),
+    ...pages.map((page) => ({ params: { slug: page.id }, props: { kind: 'page' as const, page } })),
+  ];
+}
+
+const props = Astro.props as any;
+let Content: any = null;
+let team: any[] = [];
+if (props.kind === 'page') {
+  ({ Content } = await render(props.page));
+  if (props.page.data.show_team) {
+    team = (await getCollection('autores')).filter((a) => a.data.team).sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name, 'es'));
+  }
+}
+const totalPages = props.kind === 'section' ? Math.max(1, Math.ceil(props.total / PER_PAGE)) : 1;
+---
+{props.kind === 'section' ? (
+  <Base title={props.section.data.name} description={props.section.data.description || `Noticias de ${props.section.data.name} en JANO Media.`}>
+    <SectionListing section={props.section} items={props.items} page={1} totalPages={totalPages} />
+  </Base>
+) : (
+  <Base title={props.page.data.title} description={props.page.data.description}>
+    <div class="container">
+      <article class="static-page">
+        <header class="page-header">
+          <div class="kicker">{site.name}</div>
+          <h1 class="headline">{props.page.data.title}</h1>
+          {props.page.data.description && <p class="desc">{props.page.data.description}</p>}
+        </header>
+        <div class="prose"><Content /></div>
+        {props.page.data.show_contact && (
+          <div class="box" style="margin-top:2rem">
+            <h2>Canales de contacto</h2>
+            <ul>
+              {site.contact_email && <li>Correo: <a href={`mailto:${site.contact_email}`}>{site.contact_email}</a></li>}
+              {site.whatsapp_channel && <li>Canal de WhatsApp: <a href={site.whatsapp_channel} target="_blank" rel="noopener noreferrer">unirse</a></li>}
+              {Object.entries(site.social).filter(([, u]) => u).map(([k, u]) => <li style="text-transform:capitalize">{k}: <a href={u} target="_blank" rel="noopener noreferrer">{u.replace(/^https:\/\/(www\.)?/, '')}</a></li>)}
+              {!site.contact_email && !site.whatsapp_channel && !Object.values(site.social).some(Boolean) && <li>Los canales de contacto se publicarán próximamente.</li>}
+            </ul>
+          </div>
+        )}
+        {team.length > 0 && (
+          <div class="team-grid">
+            {team.map((a) => (
+              <div class="team-card">
+                <Avatar author={a} size={64} />
+                <div><a href={authorUrl(a)}><strong>{a.data.name}</strong></a><div class="meta">{a.data.role}</div></div>
+              </div>
+            ))}
+          </div>
+        )}
+        {props.page.data.updated && <p class="meta" style="margin-top:2rem">Última actualización: {formatDate(props.page.data.updated)}</p>}
+      </article>
+    </div>
+  </Base>
+)}

@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getArticles, tagSlug, tagUrl } from '../../lib/content';
+const articles = await getArticles();
+const tags = new Map<string, { name: string; n: number }>();
+for (const a of articles) for (const t of a.data.tags) {
+  const k = tagSlug(t);
+  if (!k) continue;
+  const e = tags.get(k) ?? { name: t, n: 0 };
+  e.n++;
+  tags.set(k, e);
+}
+const list = [...tags.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'es'));
+---
+<Base title="Etiquetas" description="Temas y etiquetas de las publicaciones de JANO Media.">
+  <div class="container">
+    <header class="page-header"><div class="kicker">Temas</div><h1 class="headline">Etiquetas</h1></header>
+    {list.length ? <ul class="tags">{list.map((t) => <li><a href={tagUrl(t.name)}>{t.name} ({t.n})</a></li>)}</ul> : <div class="empty-state"><p>Todavía no hay etiquetas.</p></div>}
+  </div>
+</Base>

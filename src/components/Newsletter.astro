@@ -1,0 +1,27 @@
+---
+// Boletín: se muestra solo si en Ajustes del sitio se configuró un proveedor
+// (por ejemplo Buttondown, gratuito hasta 100 suscriptores). Sin proveedor no se
+// muestra un formulario que no funcione: se invita a seguir los canales del medio.
+import { site } from '../lib/settings';
+const n = site.newsletter;
+const active = n.enabled && /^https:\/\//.test(n.action_url);
+const whatsapp = site.whatsapp_channel;
+---
+{active ? (
+  <section class="widget widget--dark" aria-labelledby="nl-title">
+    <h2 id="nl-title">{n.title || 'Boletín'}</h2>
+    <p>{n.description}</p>
+    <form class="newsletter-form" action={n.action_url} method="post" target="_blank">
+      <label class="visually-hidden" for="nl-email">Correo electrónico</label>
+      <input id="nl-email" type="email" name={n.email_field} required autocomplete="email" placeholder="tu@correo.com" />
+      <button class="btn" type="submit">Suscribirme</button>
+      <small style="color:#a89f95">Al suscribirte aceptás nuestra <a href="/politica-de-privacidad/" style="text-decoration:underline">política de privacidad</a>.</small>
+    </form>
+  </section>
+) : whatsapp ? (
+  <section class="widget widget--dark" aria-labelledby="wa-title">
+    <h2 id="wa-title">Seguí a JANO en WhatsApp</h2>
+    <p>Recibí una selección de nuestras publicaciones en el canal oficial.</p>
+    <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">Unirme al canal</a>
+  </section>
+) : null}

@@ -1,0 +1,36 @@
+{
+  "name": "JANO Media",
+  "tagline": "Periodismo con perspectiva",
+  "description": "JANO Media es un medio de comunicación digital independiente con perspectiva latinoamericana. Periodismo desde Artigas, Uruguay, con mirada crítica sobre la realidad nacional e internacional.",
+  "motto": "Más preguntas. Mejores historias.",
+  "location": "Artigas, Uruguay",
+  "contact_email": "",
+  "whatsapp_channel": "",
+  "social": {
+    "instagram": "",
+    "facebook": "",
+    "x": "",
+    "youtube": "",
+    "tiktok": "",
+    "spotify": "",
+    "bluesky": "",
+    "threads": ""
+  },
+  "default_image": "/og-default.png",
+  "newsletter": {
+    "enabled": false,
+    "title": "La semana en JANO",
+    "description": "Una selección semanal de notas, columnas y podcasts. Suscripción gratuita; podés darte de baja cuando quieras.",
+    "action_url": "",
+    "email_field": "email"
+  },
+  "analytics": {
+    "goatcounter_code": ""
+  },
+  "weather": {
+    "enabled": true,
+    "place": "Artigas",
+    "latitude": -30.4,
+    "longitude": -56.47
+  }
+}

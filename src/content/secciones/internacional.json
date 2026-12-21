@@ -1,0 +1,11 @@
+{
+  "name": "Internacional",
+  "description": "El mundo con perspectiva latinoamericana: conflictos, geopolítica, economía global y derechos humanos.",
+  "color": "#37474F",
+  "order": 3,
+  "menu": true,
+  "home": true,
+  "home_layout": "grilla",
+  "home_count": 4,
+  "image": ""
+}
