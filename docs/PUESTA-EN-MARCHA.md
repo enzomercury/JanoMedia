@@ -12,12 +12,13 @@ El desarrollo está en la rama `claude/sleepy-gauss-0eo6us`. En GitHub: **Pull r
 
 1. Repositorio → **Settings → Pages**.
 2. En **Build and deployment → Source**, elegí **GitHub Actions**.
-3. Andá a **Actions → Publicar sitio → Run workflow** (o esperá al próximo cambio). En 1–2 minutos queda publicado en `https://enzomercury.github.io/JanoMedia/` (los estilos pueden verse mal en esa dirección provisoria, porque el sitio está pensado para la raíz del dominio; con el dominio propio se ve bien).
+3. Andá a **Actions → Publicar sitio → Run workflow** (o esperá al próximo cambio). En 1–2 minutos queda publicado en `https://enzomercury.github.io/JanoMedia/` El sitio se adapta solo a esa dirección provisoria: la publicación consulta la configuración de Pages y, mientras no haya dominio propio, agrega el prefijo `/JanoMedia` a todas las rutas.
 
 ## 3. Conectar el dominio janomedia.lat
 
 ### 3.1. En GitHub
 1. **Settings → Pages → Custom domain**: escribí `janomedia.lat` → **Save**. (El archivo `public/CNAME` ya lo declara.)
+   Después, volvé a publicar (**Actions → Publicar sitio → Run workflow**) para que el sitio se compile para la raíz del dominio, sin el prefijo `/JanoMedia`.
 2. Recomendado: verificá el dominio en **Settings (de tu cuenta) → Pages → Add a domain** para evitar que otra cuenta lo reclame. GitHub te dará un registro TXT para agregar en el DNS.
 
 ### 3.2. En el proveedor del dominio (donde compraste janomedia.lat)

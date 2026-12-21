@@ -1,4 +1,5 @@
 ---
+import { u } from '../lib/url';
 // Boletín: se muestra solo si en Ajustes del sitio se configuró un proveedor
 // (por ejemplo Buttondown, gratuito hasta 100 suscriptores). Sin proveedor no se
 // muestra un formulario que no funcione: se invita a seguir los canales del medio.
@@ -15,7 +16,7 @@ const whatsapp = site.whatsapp_channel;
       <label class="visually-hidden" for="nl-email">Correo electrónico</label>
       <input id="nl-email" type="email" name={n.email_field} required autocomplete="email" placeholder="tu@correo.com" />
       <button class="btn" type="submit">Suscribirme</button>
-      <small style="color:#a89f95">Al suscribirte aceptás nuestra <a href="/politica-de-privacidad/" style="text-decoration:underline">política de privacidad</a>.</small>
+      <small style="color:#a89f95">Al suscribirte aceptás nuestra <a href={u('/politica-de-privacidad/')} style="text-decoration:underline">política de privacidad</a>.</small>
     </form>
   </section>
 ) : whatsapp ? (

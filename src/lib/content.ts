@@ -1,3 +1,4 @@
+import { u } from './url';
 // Consultas editoriales: qué se publica, en qué orden y con qué URL.
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { FORMATS } from '../content.config';
@@ -60,9 +61,9 @@ export async function getArticles(): Promise<Article[]> {
   return _articles;
 }
 
-export const articleUrl = (a: Article) => `/${a.data.section}/${a.id}/`;
-export const sectionUrl = (s: Section | string) => `/${typeof s === 'string' ? s : s.id}/`;
-export const authorUrl = (a: Author | string) => `/autores/${typeof a === 'string' ? a : a.id}/`;
+export const articleUrl = (a: Article) => u(`/${a.data.section}/${a.id}/`);
+export const sectionUrl = (s: Section | string) => u(`/${typeof s === 'string' ? s : s.id}/`);
+export const authorUrl = (a: Author | string) => u(`/autores/${typeof a === 'string' ? a : a.id}/`);
 export const tagSlug = (t: string) =>
   t
     .normalize('NFD')
@@ -70,7 +71,7 @@ export const tagSlug = (t: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
-export const tagUrl = (t: string) => `/etiquetas/${tagSlug(t)}/`;
+export const tagUrl = (t: string) => u(`/etiquetas/${tagSlug(t)}/`);
 
 export const formatLabel = (f: string) => (FORMATS as Record<string, string>)[f] ?? 'Noticia';
 export const isOpinion = (a: Article) => OPINION_FORMATS.has(a.data.format);

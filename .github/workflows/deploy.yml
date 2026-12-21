@@ -35,11 +35,16 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
+      # Dirección pública según la configuración de Pages: https://janomedia.lat cuando el dominio
+      # propio está configurado; si no, https://enzomercury.github.io/JanoMedia.
+      - id: pages
+        uses: actions/configure-pages@v5
       - name: Compilar sitio e índice de búsqueda
         run: npm run build
         env:
           # Opcional: token de lectura de GoatCounter para el bloque «Lo más leído».
           GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

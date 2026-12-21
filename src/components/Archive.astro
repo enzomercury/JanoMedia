@@ -1,4 +1,5 @@
 ---
+import { u } from '../lib/url';
 import Pagination from './Pagination.astro';
 import { articleUrl, formatLabel, getSectionMap, getSections, type Article } from '../lib/content';
 import { formatMonth, formatShort, monthKey } from '../lib/format';
@@ -17,11 +18,11 @@ for (const a of items) {
   <header class="page-header">
     <div class="kicker">Hemeroteca</div>
     <h1 class="headline">Archivo</h1>
-    <p class="desc">{total} publicaciones. Filtrá por sección o usá el <a href="/buscar/" style="text-decoration:underline">buscador</a>.</p>
+    <p class="desc">{total} publicaciones. Filtrá por sección o usá el <a href={u('/buscar/')} style="text-decoration:underline">buscador</a>.</p>
   </header>
   <nav class="filters" aria-label="Filtrar por sección">
-    <a href="/archivo/" aria-current="page">Todas</a>
-    {sections.map((s) => <a href={`/${s.id}/`}>{s.data.name}</a>)}
+    <a href={u('/archivo/')} aria-current="page">Todas</a>
+    {sections.map((s) => <a href={u(`/${s.id}/`)}>{s.data.name}</a>)}
   </nav>
   {[...groups.values()].map((list) => (
     <section class="archive-month">
@@ -38,5 +39,5 @@ for (const a of items) {
     </section>
   ))}
   {items.length === 0 && <div class="empty-state"><p>Todavía no hay publicaciones.</p></div>}
-  <Pagination base="/archivo/" page={page} totalPages={totalPages} />
+  <Pagination base={u('/archivo/')} page={page} totalPages={totalPages} />
 </div>

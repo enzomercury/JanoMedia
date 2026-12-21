@@ -1,4 +1,5 @@
 ---
+import { u, stripBase } from '../lib/url';
 import { getSections } from '../lib/content';
 import { envivo, site } from '../lib/settings';
 import Logo from './Logo.astro';
@@ -7,7 +8,7 @@ import SocialLinks from './SocialLinks.astro';
 import Weather from './Weather.astro';
 
 const sections = (await getSections()).filter((s) => s.data.menu);
-const path = Astro.url.pathname;
+const path = stripBase(Astro.url.pathname);
 const live = envivo.status === 'live';
 ---
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -24,9 +25,9 @@ const live = envivo.status === 'live';
 <header class="masthead">
   <div class="container">
     <p class="tagline">{site.tagline}</p>
-    <a href="/" class="brand" aria-label="JANO Media — Portada"><Logo /></a>
+    <a href={u('/')} class="brand" aria-label="JANO Media — Portada"><Logo /></a>
     <div class="actions">
-      <form class="search-form" action="/buscar/" method="get" role="search">
+      <form class="search-form" action={u('/buscar/')} method="get" role="search">
         <label class="visually-hidden" for="q-top">Buscar noticias</label>
         <input id="q-top" type="search" name="q" placeholder="Buscar noticias" autocomplete="off" />
         <button class="icon-btn" type="submit" aria-label="Buscar"><Icon name="search" /></button>
@@ -37,35 +38,35 @@ const live = envivo.status === 'live';
 </header>
 <nav class="mainnav" aria-label="Secciones" data-mainnav>
   <div class="container">
-    <a href="/" class="mini-brand" aria-label="Portada"><Logo descriptor={false} /></a>
+    <a href={u('/')} class="mini-brand" aria-label="Portada"><Logo descriptor={false} /></a>
     <ul>
-      <li><a href="/" aria-current={path === '/' ? 'page' : undefined}>Portada</a></li>
+      <li><a href={u('/')} aria-current={path === '/' ? 'page' : undefined}>Portada</a></li>
       {sections.map((s) => (
-        <li style={`--accent:${s.data.color}`}><a href={`/${s.id}/`} aria-current={path.startsWith(`/${s.id}/`) ? 'page' : undefined}>{s.data.name}</a></li>
+        <li style={`--accent:${s.data.color}`}><a href={u(`/${s.id}/`)} aria-current={path.startsWith(`/${s.id}/`) ? 'page' : undefined}>{s.data.name}</a></li>
       ))}
       {envivo.status !== 'off' && (
-        <li><a href="/en-vivo/" class={live ? 'live-link' : ''}>{live && <span class="live-dot" aria-hidden="true"></span>}En vivo</a></li>
+        <li><a href={u('/en-vivo/')} class={live ? 'live-link' : ''}>{live && <span class="live-dot" aria-hidden="true"></span>}En vivo</a></li>
       )}
     </ul>
   </div>
 </nav>
 <div class="mobile-menu" id="mobile-menu" hidden data-menu>
   <div class="top">
-    <a href="/" aria-label="Portada"><Logo /></a>
+    <a href={u('/')} aria-label="Portada"><Logo /></a>
     <button class="icon-btn" type="button" aria-label="Cerrar menú" data-menu-close><Icon name="close" /></button>
   </div>
-  <form class="search-form" action="/buscar/" method="get" role="search">
+  <form class="search-form" action={u('/buscar/')} method="get" role="search">
     <label class="visually-hidden" for="q-mobile">Buscar noticias</label>
     <input id="q-mobile" type="search" name="q" placeholder="Buscar noticias" />
     <button class="icon-btn" type="submit" aria-label="Buscar"><Icon name="search" /></button>
   </form>
   <nav aria-label="Secciones (menú móvil)">
     <ul>
-      <li><a href="/">Portada</a></li>
-      {sections.map((s) => <li style={`--accent:${s.data.color}`}><a href={`/${s.id}/`}>{s.data.name}</a></li>)}
-      {envivo.status !== 'off' && <li><a href="/en-vivo/">En vivo</a></li>}
-      <li><a href="/archivo/">Archivo</a></li>
-      <li><a href="/autores/">Autores</a></li>
+      <li><a href={u('/')}>Portada</a></li>
+      {sections.map((s) => <li style={`--accent:${s.data.color}`}><a href={u(`/${s.id}/`)}>{s.data.name}</a></li>)}
+      {envivo.status !== 'off' && <li><a href={u('/en-vivo/')}>En vivo</a></li>}
+      <li><a href={u('/archivo/')}>Archivo</a></li>
+      <li><a href={u('/autores/')}>Autores</a></li>
     </ul>
   </nav>
   <div style="margin-top:1.5rem;color:var(--ink)"><SocialLinks /></div>

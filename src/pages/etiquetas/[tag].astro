@@ -1,4 +1,5 @@
 ---
+import { u } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import { getArticles, tagSlug } from '../../lib/content';
@@ -17,7 +18,7 @@ const { name, items } = Astro.props;
 ---
 <Base title={`Etiqueta: ${name}`} description={`Publicaciones de JANO Media sobre ${name}.`}>
   <div class="container">
-    <header class="page-header"><div class="kicker"><a href="/etiquetas/">Etiquetas</a></div><h1 class="headline">{name}</h1><p class="desc">{items.length} publicaciones</p></header>
+    <header class="page-header"><div class="kicker"><a href={u('/etiquetas/')}>Etiquetas</a></div><h1 class="headline">{name}</h1><p class="desc">{items.length} publicaciones</p></header>
     <div class="list-grid">{items.map((a) => <ArticleCard article={a} headingLevel={2} />)}</div>
   </div>
 </Base>
