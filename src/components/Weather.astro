@@ -1,0 +1,111 @@
+---
+// Clima de Artigas en tiempo real (Open-Meteo, sin clave, consulta desde el navegador).
+// No hay valores estáticos: si la API no responde se informa la indisponibilidad.
+import { site } from '../lib/settings';
+interface Props { variant: 'mini' | 'full' }
+const { variant } = Astro.props;
+const w = site.weather;
+---
+{w.enabled && variant === 'mini' && (
+  <span class="weather-mini" data-weather-mini data-lat={w.latitude} data-lon={w.longitude} data-place={w.place} aria-live="polite"></span>
+)}
+{w.enabled && variant === 'full' && (
+  <section class="widget" aria-labelledby="weather-title" data-weather-full data-lat={w.latitude} data-lon={w.longitude} data-place={w.place}>
+    <h2 id="weather-title">El tiempo en {w.place}</h2>
+    <div data-weather-body><p class="weather-error">Cargando datos meteorológicos…</p></div>
+    <noscript><p class="weather-error">Activá JavaScript para ver el tiempo actual.</p></noscript>
+    <p class="weather-source">Fuente: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Datos en tiempo real, se actualizan cada 10 minutos.</p>
+  </section>
+)}
+<script>
+  type WeatherData = {
+    current: { time: string; temperature_2m: number; apparent_temperature: number; relative_humidity_2m: number; weather_code: number; wind_speed_10m: number; wind_direction_10m: number; is_day: number };
+    daily: { time: string[]; weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_probability_max: (number | null)[] };
+  };
+
+  const CODES: Record<number, [string, string, string?]> = {
+    0: ['Despejado', '☀️', '🌙'], 1: ['Mayormente despejado', '🌤️', '🌙'], 2: ['Parcialmente nublado', '⛅', '☁️'], 3: ['Nublado', '☁️'],
+    45: ['Niebla', '🌫️'], 48: ['Niebla con escarcha', '🌫️'],
+    51: ['Llovizna débil', '🌦️'], 53: ['Llovizna', '🌦️'], 55: ['Llovizna intensa', '🌧️'], 56: ['Llovizna helada', '🌧️'], 57: ['Llovizna helada intensa', '🌧️'],
+    61: ['Lluvia débil', '🌦️'], 63: ['Lluvia', '🌧️'], 65: ['Lluvia intensa', '🌧️'], 66: ['Lluvia helada', '🌧️'], 67: ['Lluvia helada intensa', '🌧️'],
+    71: ['Nevada débil', '🌨️'], 73: ['Nevada', '🌨️'], 75: ['Nevada intensa', '❄️'], 77: ['Granizo fino', '🌨️'],
+    80: ['Chaparrones débiles', '🌦️'], 81: ['Chaparrones', '🌧️'], 82: ['Chaparrones fuertes', '⛈️'], 85: ['Chaparrones de nieve', '🌨️'], 86: ['Chaparrones de nieve fuertes', '❄️'],
+    95: ['Tormenta', '⛈️'], 96: ['Tormenta con granizo', '⛈️'], 99: ['Tormenta fuerte con granizo', '⛈️'],
+  };
+  const describe = (code: number, isDay = 1) => {
+    const c = CODES[code] ?? ['Sin datos', '•'];
+    return { text: c[0], icon: !isDay && c[2] ? c[2] : c[1] };
+  };
+  const DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+  const dir = (deg: number) => DIRS[Math.round(deg / 45) % 8];
+  const r = (n: number) => Math.round(n);
+
+  async function load(lat: string, lon: string): Promise<WeatherData> {
+    const key = `jano-weather:${lat},${lon}`;
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(key) || 'null');
+      if (cached && Date.now() - cached.t < 10 * 60e3) return cached.d;
+    } catch {}
+    const url = new URL('https://api.open-meteo.com/v1/forecast');
+    url.search = new URLSearchParams({
+      latitude: lat, longitude: lon, timezone: 'America/Montevideo', forecast_days: '4', wind_speed_unit: 'kmh',
+      current: 'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,is_day',
+      daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
+    }).toString();
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const res = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const d = (await res.json()) as WeatherData;
+    if (!d?.current || typeof d.current.temperature_2m !== 'number') throw new Error('Respuesta incompleta');
+    try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch {}
+    return d;
+  }
+
+  const dayFmt = new Intl.DateTimeFormat('es-UY', { weekday: 'short', timeZone: 'UTC' });
+
+  async function render() {
+    const mini = document.querySelector<HTMLElement>('[data-weather-mini]');
+    const full = document.querySelector<HTMLElement>('[data-weather-full]');
+    const src = full ?? mini;
+    if (!src) return;
+    const { lat, lon, place } = src.dataset as { lat: string; lon: string; place: string };
+    try {
+      const d = await load(lat, lon);
+      const c = d.current;
+      const now = describe(c.weather_code, c.is_day);
+      if (mini) {
+        mini.textContent = `${now.icon} ${place} ${r(c.temperature_2m)}°`;
+        mini.title = `${now.text}. Sensación térmica ${r(c.apparent_temperature)}°`;
+      }
+      if (full) {
+        const body = full.querySelector('[data-weather-body]')!;
+        const days = d.daily.time.slice(1, 4).map((t, i) => {
+          const k = i + 1;
+          const f = describe(d.daily.weather_code[k]);
+          const p = d.daily.precipitation_probability_max[k];
+          return `<div><div class="d">${dayFmt.format(new Date(t + 'T12:00:00Z')).replace('.', '')}</div><div class="i" title="${f.text}" aria-label="${f.text}">${f.icon}</div><div>${r(d.daily.temperature_2m_max[k])}° / ${r(d.daily.temperature_2m_min[k])}°</div>${p != null ? `<div>💧 ${p}%</div>` : ''}</div>`;
+        }).join('');
+        body.innerHTML = `
+          <div class="weather-now">
+            <span class="icon" aria-hidden="true">${now.icon}</span>
+            <span class="temp">${r(c.temperature_2m)}°C</span>
+            <span class="state">${now.text}</span>
+          </div>
+          <div class="weather-details">
+            <div>Sensación<strong>${r(c.apparent_temperature)}°</strong></div>
+            <div>Humedad<strong>${r(c.relative_humidity_2m)}%</strong></div>
+            <div>Viento<strong>${r(c.wind_speed_10m)} km/h ${dir(c.wind_direction_10m)}</strong></div>
+          </div>
+          <div class="weather-forecast" aria-label="Pronóstico de los próximos tres días">${days}</div>
+          <p class="weather-source" style="margin-top:.5rem">Hoy: máx. ${r(d.daily.temperature_2m_max[0])}° · mín. ${r(d.daily.temperature_2m_min[0])}° · Actualizado ${c.time.slice(11, 16)} h</p>`;
+      }
+    } catch (e) {
+      if (mini) mini.textContent = '';
+      if (full) full.querySelector('[data-weather-body]')!.innerHTML = '<p class="weather-error">Los datos meteorológicos no están disponibles en este momento. Volvé a intentar en unos minutos.</p>';
+    }
+  }
+  render();
+  setInterval(() => { if (document.visibilityState === 'visible') render(); }, 10 * 60e3);
+</script>

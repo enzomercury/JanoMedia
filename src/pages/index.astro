@@ -1,0 +1,137 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import Avatar from '../components/Avatar.astro';
+import Weather from '../components/Weather.astro';
+import Newsletter from '../components/Newsletter.astro';
+import AdSlot from '../components/AdSlot.astro';
+import VideoEmbed from '../components/VideoEmbed.astro';
+import { articleUrl, buildHome, getArticles, getAuthorsMap, getSectionMap, sectionUrl } from '../lib/content';
+import { formatTime, formatShort } from '../lib/format';
+import { envivo, site } from '../lib/settings';
+import { getMostRead } from '../lib/popular';
+
+const home = await buildHome();
+const mostRead = await getMostRead(await getArticles());
+const authors = await getAuthorsMap();
+const { lead, secondary, featured, opinion, latest, recommended, blocks } = home;
+const showLive = envivo.status === 'live' && envivo.url;
+const dayMs = 20 * 3600e3;
+const opinionHref = (await getSectionMap()).has('opinion') ? '/opinion/' : '/archivo/';
+---
+<Base>
+  <div class="container">
+    <h1 class="visually-hidden">{site.name}: {site.tagline}</h1>
+
+    {showLive && (
+      <section class="home-section" aria-labelledby="live-title">
+        <div class="section-title" style="--accent:var(--live)"><h2 id="live-title">En vivo: {envivo.title}</h2><a class="more" href="/en-vivo/">Ir a la transmisión →</a></div>
+        <VideoEmbed url={envivo.url} title={envivo.title} live />
+      </section>
+    )}
+
+    {!lead && (
+      <div class="empty-state" style="margin-top:2rem">
+        <p><strong>Todavía no hay publicaciones.</strong></p>
+        <p>Ingresá al panel en <a href="/admin/">/admin/</a> para publicar la primera noticia.</p>
+      </div>
+    )}
+
+    {lead && (
+      <section class="hero" aria-label="Principales noticias">
+        <ArticleCard article={lead} variant="lead" eager headingLevel={2} />
+        {secondary.length > 0 && (
+          <div class="secondary">
+            {secondary.map((a, i) => <ArticleCard article={a} showImage={i === 0} showDek={i === 0} />)}
+          </div>
+        )}
+      </section>
+    )}
+  </div>
+
+  {featured.length > 0 && (
+    <section class="featured-band" aria-labelledby="featured-title">
+      <div class="container">
+        <div class="section-title"><h2 id="featured-title">Destacadas</h2></div>
+        <div class={featured.length >= 4 ? 'grid-4' : featured.length === 3 ? 'grid-3' : 'grid-2'}>
+          {featured.map((a) => <ArticleCard article={a} showDek={false} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <div class="container">
+    <div class="layout-main-aside home-section">
+      <div class="cols-latest-opinion">
+        <section aria-labelledby="latest-title">
+          <div class="section-title"><h2 id="latest-title">Últimas noticias</h2><a class="more" href="/archivo/">Archivo →</a></div>
+          {latest.length ? (
+            <div class="latest-list">
+              {latest.map((a) => (
+                <article class="card card--text">
+                  <span class="time">{Date.now() - a.data.date.getTime() < dayMs ? formatTime(a.data.date) : formatShort(a.data.date)}</span>
+                  <h3 class="headline" style="font-size:1.05rem"><a href={articleUrl(a)}>{a.data.title}</a></h3>
+                </article>
+              ))}
+            </div>
+          ) : <p class="meta">Las nuevas publicaciones aparecerán aquí.</p>}
+        </section>
+
+        <section aria-labelledby="opinion-title" style="--accent:#6D4C9F">
+          <div class="section-title"><h2 id="opinion-title">Opinión</h2><a class="more" href={opinionHref}>Columnas →</a></div>
+          {opinion.length ? (
+            <div class="opinion-list">
+              {opinion.map((a) => {
+                const au = authors.get(a.data.authors[0]);
+                return (
+                  <article class="opinion-item">
+                    <Avatar author={au} size={56} />
+                    <div>
+                      <div class="author">{au?.data.name}</div>
+                      <h3 class="headline"><a href={articleUrl(a)}>{a.data.title}</a></h3>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : <p class="meta">Pronto, columnas y artículos de opinión.</p>}
+        </section>
+      </div>
+
+      <aside aria-label="Información complementaria">
+        <Weather variant="full" />
+        {mostRead.length > 0 && (
+          <section class="widget" aria-labelledby="pop-title">
+            <h2 id="pop-title">Lo más leído · 7 días</h2>
+            <ol class="ranked">{mostRead.map((a) => <li><a href={articleUrl(a)}>{a.data.title}</a></li>)}</ol>
+          </section>
+        )}
+        {recommended.length > 0 && (
+          <section class="widget" aria-labelledby="rec-title">
+            <h2 id="rec-title">Recomendadas por la redacción</h2>
+            <ol class="ranked">{recommended.slice(0, 5).map((a) => <li><a href={articleUrl(a)}>{a.data.title}</a></li>)}</ol>
+          </section>
+        )}
+        <Newsletter />
+      </aside>
+    </div>
+
+    <AdSlot slot="portada" />
+
+    {blocks.map(({ section, items }) => (
+      <section class="section-block home-section" style={`--accent:${section.data.color}`} aria-labelledby={`blk-${section.id}`}>
+        <div class="section-title"><h2 id={`blk-${section.id}`}><a href={sectionUrl(section)}>{section.data.name}</a></h2><a class="more" href={sectionUrl(section)}>Ver todo →</a></div>
+        {section.data.home_layout === 'destacada' ? (
+          <div class="block-destacada">
+            <ArticleCard article={items[0]} showSection={false} />
+            <div class="side">{items.slice(1).map((a) => <ArticleCard article={a} variant="horizontal" showSection={false} />)}</div>
+          </div>
+        ) : section.data.home_layout === 'grilla' ? (
+          <div class={items.length >= 4 ? 'grid-4' : 'grid-3'}>{items.map((a) => <ArticleCard article={a} showSection={false} showDek={false} />)}</div>
+        ) : (
+          <div class="grid-2">{items.map((a) => <ArticleCard article={a} variant="horizontal" showSection={false} />)}</div>
+        )}
+      </section>
+    ))}
+  </div>
+</Base>

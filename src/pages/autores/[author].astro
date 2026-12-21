@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Avatar from '../../components/Avatar.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Icon from '../../components/Icon.astro';
+import { getArticles } from '../../lib/content';
+import { SITE_URL } from '../../lib/settings';
+
+export async function getStaticPaths() {
+  const authors = await getCollection('autores');
+  const articles = await getArticles();
+  return authors.map((author) => ({ params: { author: author.id }, props: { author, items: articles.filter((a) => a.data.authors.includes(author.id)) } }));
+}
+const { author, items } = Astro.props;
+const d = author.data;
+const socials = Object.entries(d.social ?? {}).filter(([, u]) => u) as [string, string][];
+const jsonld = [{
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': author.id === 'redaccion' ? 'Organization' : 'Person',
+    name: d.name,
+    description: d.bio,
+    jobTitle: d.role,
+    image: d.photo ? new URL(d.photo, SITE_URL).href : undefined,
+    sameAs: socials.map(([, u]) => u),
+    worksFor: { '@id': `${SITE_URL}/#organizacion` },
+  },
+}];
+---
+<Base title={d.name} description={d.bio || `Publicaciones de ${d.name} en JANO Media.`} type="profile" image={d.photo} jsonld={jsonld}>
+  <div class="container">
+    <header class="author-header">
+      <Avatar author={author} size={140} />
+      <div>
+        <div class="kicker">{d.role || 'Autor'}</div>
+        <h1 class="headline" style="font-size:clamp(2rem,4vw,2.8rem)">{d.name}</h1>
+        {d.specialty && <p class="meta" style="font-size:.95rem">Especialidad: {d.specialty}</p>}
+        {d.bio && <p class="dek">{d.bio}</p>}
+        {(socials.length > 0 || d.email) && (
+          <div class="share-buttons" style="margin-top:1rem">
+            {socials.map(([k, u]) => <a href={u} target="_blank" rel="noopener noreferrer me" aria-label={`${d.name} en ${k}`}><Icon name={k === 'web' ? 'web' : k} /></a>)}
+            {d.email && <a href={`mailto:${d.email}`} aria-label={`Escribir a ${d.name}`}><Icon name="mail" /></a>}
+          </div>
+        )}
+      </div>
+    </header>
+    <div class="section-title"><h2>Publicaciones ({items.length})</h2></div>
+    {items.length ? (
+      <div class="list-grid">{items.map((a) => <ArticleCard article={a} />)}</div>
+    ) : <div class="empty-state"><p>Todavía no hay publicaciones firmadas.</p></div>}
+  </div>
+</Base>

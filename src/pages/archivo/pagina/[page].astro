@@ -1,0 +1,17 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Archive from '../../../components/Archive.astro';
+import { ARCHIVE_PER_PAGE as PER_PAGE, getArticles } from '../../../lib/content';
+export async function getStaticPaths() {
+  const all = await getArticles();
+  const totalPages = Math.ceil(all.length / PER_PAGE);
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => ({
+    params: { page: String(i + 2) },
+    props: { items: all.slice((i + 1) * PER_PAGE, (i + 2) * PER_PAGE), page: i + 2, totalPages, total: all.length },
+  }));
+}
+const { items, page, totalPages, total } = Astro.props;
+---
+<Base title={`Archivo — página ${page}`} noindex>
+  <Archive items={items} page={page} totalPages={totalPages} total={total} />
+</Base>

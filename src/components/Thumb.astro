@@ -1,0 +1,17 @@
+---
+// Imagen de tarjeta. Si la nota no tiene foto, se muestra un bloque tipográfico
+// con el color de la sección y la "A" de JANO (nunca una foto de relleno).
+import type { Article } from '../lib/content';
+interface Props { article: Article; eager?: boolean; sizes?: string }
+const { article, eager = false } = Astro.props;
+const img = article.data.image;
+---
+<div class="thumb">
+  {img?.src ? (
+    <img src={img.src} alt={img.alt || ''} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" width="800" height="450" />
+  ) : (
+    <div class="placeholder-thumb" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><path fill="currentColor" d="M8 56L26 6H38L56 56H44L32 20L20 56Z"/><path fill="rgba(0,0,0,.35)" d="M26 56V42Q26 36 32 36Q38 36 38 42V56Z"/></svg>
+    </div>
+  )}
+</div>

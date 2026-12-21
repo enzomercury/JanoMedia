@@ -1,0 +1,19 @@
+---
+import { envivo } from '../lib/settings';
+const { status, title, start } = envivo;
+const show = status === 'live' || status === 'scheduled';
+const when = start ? new Date(`${start.length === 16 ? start + ':00' : start}${/[zZ]|[+-]\d\d:?\d\d$/.test(start) ? '' : '-03:00'}`) : null;
+const whenText = when && !isNaN(when.getTime())
+  ? new Intl.DateTimeFormat('es-UY', { timeZone: 'America/Montevideo', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(when)
+  : '';
+---
+{show && (
+  <div class={`live-banner ${status === 'scheduled' ? 'live-banner--scheduled' : ''}`} role="region" aria-label="Transmisión">
+    <div class="container">
+      <span class="live-dot" aria-hidden="true"></span>
+      <strong>{status === 'live' ? 'EN VIVO' : 'PRÓXIMA EMISIÓN'}</strong>
+      <span>{title}{status === 'scheduled' && whenText ? ` — ${whenText} h` : ''}</span>
+      <a href="/en-vivo/">{status === 'live' ? 'Ver ahora' : 'Más información'}</a>
+    </div>
+  </div>
+)}

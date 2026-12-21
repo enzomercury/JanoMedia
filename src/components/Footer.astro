@@ -1,0 +1,46 @@
+---
+import { getCollection } from 'astro:content';
+import { getSections } from '../lib/content';
+import { site } from '../lib/settings';
+import Logo from './Logo.astro';
+import SocialLinks from './SocialLinks.astro';
+const sections = (await getSections()).filter((s) => s.data.menu);
+const pages = (await getCollection('paginas')).filter((p) => p.data.footer).sort((a, b) => a.data.order - b.data.order);
+const half = Math.ceil(sections.length / 2);
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="grid">
+      <div>
+        <a href="/" class="brand" aria-label="JANO Media — Portada"><Logo /></a>
+        <p class="motto">{site.motto}</p>
+        <p>{site.tagline}. {site.location}.</p>
+        <SocialLinks />
+      </div>
+      <nav aria-label="Secciones (pie)">
+        <h2>Secciones</h2>
+        <ul>{sections.slice(0, half).map((s) => <li><a href={`/${s.id}/`}>{s.data.name}</a></li>)}</ul>
+      </nav>
+      <nav aria-label="Más secciones">
+        <div class="spacer" aria-hidden="true"></div>
+        <ul>
+          {sections.slice(half).map((s) => <li><a href={`/${s.id}/`}>{s.data.name}</a></li>)}
+          <li><a href="/archivo/">Archivo</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Institucional">
+        <h2>JANO Media</h2>
+        <ul>
+          {pages.map((p) => <li><a href={`/${p.id}/`}>{p.data.title}</a></li>)}
+          <li><a href="/autores/">Autores</a></li>
+          <li><a href="/rss.xml">RSS</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="bottom">
+      <span>© {year} JANO Media · janomedia.lat · Medio digital independiente</span>
+      <span>Hecho en Artigas, Uruguay</span>
+    </div>
+  </div>
+</footer>

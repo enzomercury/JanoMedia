@@ -1,0 +1,11 @@
+{
+  "name": "Redacción JANO",
+  "role": "Equipo editorial",
+  "specialty": "Actualidad",
+  "photo": "/favicon.svg",
+  "bio": "Notas elaboradas por el equipo editorial de JANO Media, medio digital independiente con base en Artigas, Uruguay.",
+  "email": "",
+  "team": false,
+  "order": 99,
+  "social": {}
+}

@@ -1,0 +1,42 @@
+---
+import Pagination from './Pagination.astro';
+import { articleUrl, formatLabel, getSectionMap, getSections, type Article } from '../lib/content';
+import { formatMonth, formatShort, monthKey } from '../lib/format';
+interface Props { items: Article[]; page: number; totalPages: number; total: number }
+const { items, page, totalPages, total } = Astro.props;
+const sections = await getSections();
+const sectionMap = await getSectionMap();
+const groups = new Map<string, Article[]>();
+for (const a of items) {
+  const k = monthKey(a.data.date);
+  if (!groups.has(k)) groups.set(k, []);
+  groups.get(k)!.push(a);
+}
+---
+<div class="container">
+  <header class="page-header">
+    <div class="kicker">Hemeroteca</div>
+    <h1 class="headline">Archivo</h1>
+    <p class="desc">{total} publicaciones. Filtrá por sección o usá el <a href="/buscar/" style="text-decoration:underline">buscador</a>.</p>
+  </header>
+  <nav class="filters" aria-label="Filtrar por sección">
+    <a href="/archivo/" aria-current="page">Todas</a>
+    {sections.map((s) => <a href={`/${s.id}/`}>{s.data.name}</a>)}
+  </nav>
+  {[...groups.values()].map((list) => (
+    <section class="archive-month">
+      <h2>{formatMonth(list[0].data.date)}</h2>
+      <ol>
+        {list.map((a) => (
+          <li>
+            <time class="d" datetime={a.data.date.toISOString()}>{formatShort(a.data.date)}</time>
+            <span class="s">{sectionMap.get(a.data.section)?.data.name}{a.data.format !== 'noticia' ? ` · ${formatLabel(a.data.format)}` : ''}</span>
+            <a class="t" href={articleUrl(a)}>{a.data.title}</a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+  {items.length === 0 && <div class="empty-state"><p>Todavía no hay publicaciones.</p></div>}
+  <Pagination base="/archivo/" page={page} totalPages={totalPages} />
+</div>

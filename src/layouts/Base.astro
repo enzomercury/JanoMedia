@@ -1,0 +1,105 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import LiveBanner from '../components/LiveBanner.astro';
+import { SITE_URL, site } from '../lib/settings';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article' | 'profile';
+  canonical?: string;
+  noindex?: boolean;
+  jsonld?: Record<string, unknown>[];
+  article?: { published: Date; modified?: Date | null; section?: string; tags?: string[]; authors?: string[] };
+  bodyClass?: string;
+}
+const p = Astro.props;
+const pageTitle = p.title ? `${p.title} | ${site.name}` : `${site.name} — ${site.tagline}`;
+const description = (p.description || site.description).slice(0, 300);
+const canonical = p.canonical || new URL(Astro.url.pathname, SITE_URL).href;
+const image = new URL(p.image || site.default_image, SITE_URL).href;
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'NewsMediaOrganization',
+  '@id': `${SITE_URL}/#organizacion`,
+  name: site.name,
+  url: `${SITE_URL}/`,
+  logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo-jano.png`, width: 600, height: 226 },
+  slogan: site.tagline,
+  description: site.description,
+  address: { '@type': 'PostalAddress', addressLocality: 'Artigas', addressCountry: 'UY' },
+  publishingPrinciples: `${SITE_URL}/politica-editorial/`,
+  correctionsPolicy: `${SITE_URL}/politica-editorial/#correcciones`,
+  ethicsPolicy: `${SITE_URL}/politica-editorial/`,
+  masthead: `${SITE_URL}/equipo-editorial/`,
+  sameAs: Object.values(site.social).filter((u) => u && u.startsWith('https://')),
+};
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${SITE_URL}/#sitio`,
+  name: site.name,
+  url: `${SITE_URL}/`,
+  inLanguage: 'es-UY',
+  publisher: { '@id': `${SITE_URL}/#organizacion` },
+  potentialAction: { '@type': 'SearchAction', target: `${SITE_URL}/buscar/?q={search_term_string}`, 'query-input': 'required name=search_term_string' },
+};
+const ld = [org, website, ...(p.jsonld ?? [])];
+const gc = site.analytics.goatcounter_code;
+---
+<!doctype html>
+<html lang="es-UY">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {p.noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />}
+    <meta name="theme-color" content="#14110F" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} — Últimas publicaciones`} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="es_UY" />
+    <meta property="og:type" content={p.type ?? 'website'} />
+    <meta property="og:title" content={p.title || pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    {p.imageAlt && <meta property="og:image:alt" content={p.imageAlt} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={p.title || pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    {p.article && (
+      <>
+        <meta property="article:published_time" content={p.article.published.toISOString()} />
+        {p.article.modified && <meta property="article:modified_time" content={p.article.modified.toISOString()} />}
+        {p.article.section && <meta property="article:section" content={p.article.section} />}
+        {p.article.tags?.map((t) => <meta property="article:tag" content={t} />)}
+        {p.article.authors?.map((a) => <meta name="author" content={a} />)}
+      </>
+    )}
+    {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj).replace(/</g, '\\u003c')} />)}
+    {gc && /^[a-z0-9-]+$/.test(gc) && (
+      <script is:inline data-goatcounter={`https://${gc}.goatcounter.com/count`} async src="//gc.zgo.at/count.js"></script>
+    )}
+  </head>
+  <body class={p.bodyClass}>
+    <Header />
+    <LiveBanner />
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "Política",
+  "description": "Partidos, gobierno, parlamento, sindicatos y organizaciones sociales: el poder y sus disputas.",
+  "color": "#B71C1C",
+  "order": 4,
+  "menu": true,
+  "home": true,
+  "home_layout": "destacada",
+  "home_count": 4,
+  "image": ""
+}

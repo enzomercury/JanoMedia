@@ -1,0 +1,22 @@
+# Compilación
+dist/
+.astro/
+
+# Dependencias
+node_modules/
+
+# Registros y sistema
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Variables de entorno y credenciales: NUNCA al repositorio
+.env
+.env.*
+!.env.example
+
+# Herramientas
+.vscode/*
+!.vscode/extensions.json
+.idea/
+archivos-a-copiar.txt

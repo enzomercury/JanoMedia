@@ -1,0 +1,440 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@5.15.0/schema/sveltia-cms.json
+# =============================================================================
+# Panel de administración de JANO Media (Sveltia CMS)
+# Se abre en https://janomedia.lat/admin/
+# Cada cambio guardado en el panel se convierte en un commit en GitHub y
+# dispara automáticamente la publicación del sitio (GitHub Actions → Pages).
+# =============================================================================
+
+backend:
+  name: github
+  repo: enzomercury/JanoMedia
+  branch: main
+  # Inicio de sesión:
+  #  - "token": token personal de GitHub (funciona sin servidores adicionales).
+  #  - "oauth": botón "Iniciar sesión con GitHub". Requiere desplegar el autenticador
+  #    gratuito (Cloudflare Workers) y completar base_url. Ver docs/AUTENTICACION.md.
+  auth_methods: [token]
+  # base_url: https://sveltia-cms-auth.TU-SUBDOMINIO.workers.dev
+  commit_messages:
+    create: 'Nuevo: {{collection}} «{{slug}}» (desde el panel)'
+    update: 'Edición: {{collection}} «{{slug}}» (desde el panel)'
+    delete: 'Eliminado: {{collection}} «{{slug}}» (desde el panel)'
+    uploadMedia: 'Archivo subido: {{path}}'
+    deleteMedia: 'Archivo eliminado: {{path}}'
+
+# Flujo editorial: cada noticia nueva o editada queda como Borrador → En revisión →
+# Lista. Con "direct_publish" quien tenga permisos puede publicar en un solo paso.
+publish_mode:
+  type: editorial_workflow
+  direct_publish: true
+
+app_title: JANO Media · Panel editorial
+site_url: https://janomedia.lat
+display_url: https://janomedia.lat
+logo:
+  src: /favicon.svg
+show_preview_links: true
+
+media_folder: public/media/uploads
+public_folder: /media/uploads
+media_libraries:
+  default:
+    config:
+      max_file_size: 15000000 # 15 MB por archivo
+      slugify_filename: true
+      # Las fotos se convierten a WebP y se limitan a 2000 px: pesan mucho menos.
+      transformations:
+        raster_image:
+          format: webp
+          quality: 82
+          width: 2000
+          height: 2000
+
+output:
+  omit_empty_optional_fields: true
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: '-'
+
+collections:
+  # ---------------------------------------------------------------------------
+  - name: noticias
+    label: Noticias
+    label_singular: Noticia
+    description: Noticias, crónicas, entrevistas, columnas, podcasts y videos. La URL pública es janomedia.lat/sección/nombre-de-la-nota/.
+    icon: newspaper
+    folder: src/content/noticias
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    slug: '{{slug}}'
+    identifier_field: title
+    media_folder: /public/media/noticias
+    public_folder: /media/noticias
+    summary: '{{title}} · {{section}} · {{date | date("DD/MM/YYYY HH:mm")}}'
+    sortable_fields: [date, title, section]
+    view_filters:
+      - { label: Borradores, field: draft, pattern: true }
+      - { label: Destacadas, field: featured, pattern: true }
+      - { label: Opinión, field: format, pattern: '^(opinion|columna)$' }
+      - { label: Podcasts y videos, field: format, pattern: '^(podcast|video)$' }
+    view_groups:
+      - { label: Sección, field: section }
+      - { label: Año, field: date, pattern: '\d{4}' }
+    fields:
+      - { name: title, label: Título, widget: string, minlength: 5, maxlength: 160, hint: 'Claro y preciso. Idealmente menos de 110 caracteres (requisito de Google News).' }
+      - { name: subtitle, label: Bajada, widget: text, required: false, hint: 'Una o dos oraciones que amplían el título. Aparece debajo del título.' }
+      - { name: excerpt, label: Resumen, widget: text, required: false, maxlength: 300, hint: 'Texto breve para tarjetas, buscadores y redes. Si queda vacío se usa la bajada.' }
+      - name: section
+        label: Sección
+        widget: relation
+        collection: secciones
+        value_field: '{{slug}}'
+        search_fields: [name]
+        display_fields: [name]
+        hint: 'Define la URL de la nota. Evitá cambiarla después de publicar (cambia el enlace).'
+      - name: format
+        label: Formato
+        widget: select
+        default: noticia
+        options:
+          - { label: Noticia, value: noticia }
+          - { label: Crónica, value: cronica }
+          - { label: Análisis, value: analisis }
+          - { label: Entrevista, value: entrevista }
+          - { label: Investigación, value: investigacion }
+          - { label: Opinión, value: opinion }
+          - { label: Columna, value: columna }
+          - { label: Podcast, value: podcast }
+          - { label: Video, value: video }
+          - { label: Contenido patrocinado, value: patrocinado }
+      - name: authors
+        label: Autoría
+        widget: relation
+        collection: autores
+        value_field: '{{slug}}'
+        search_fields: [name]
+        display_fields: [name]
+        multiple: true
+        min: 1
+        default: [redaccion]
+      - name: date
+        label: Fecha y hora de publicación
+        widget: datetime
+        input_timezone: America/Montevideo
+        default: '{{now}}'
+        hint: 'Si elegís una fecha futura, la nota queda PROGRAMADA y se publica sola (el sitio se revisa cada hora).'
+      - { name: updated, label: Última actualización, widget: datetime, input_timezone: America/Montevideo, required: false, hint: 'Completá solo si la nota se actualizó o corrigió de forma relevante.' }
+      - { name: draft, label: Retirar de la web (borrador), widget: boolean, default: false, required: false, hint: 'Activado: la nota NO se muestra en el sitio aunque esté guardada.' }
+      - { name: featured, label: Destacada, widget: boolean, default: false, required: false, hint: 'Aparece en la franja «Destacadas» de la portada.' }
+      - name: image
+        label: Imagen principal
+        widget: object
+        required: false
+        collapsed: false
+        fields:
+          - { name: src, label: Fotografía, widget: image, required: false, hint: 'Horizontal, mínimo 1200 px de ancho. Se convierte a WebP automáticamente.' }
+          - { name: alt, label: Texto alternativo, widget: string, required: false, hint: 'Describí la imagen para personas que usan lectores de pantalla (obligatorio por accesibilidad si hay foto).' }
+          - { name: caption, label: Epígrafe, widget: string, required: false }
+          - { name: credit, label: Crédito fotográfico, widget: string, required: false, hint: 'Ej.: Juan Pérez / JANO Media' }
+      - name: body
+        label: Cuerpo de la nota
+        widget: richtext
+        hint: 'Usá «Título 2» para subtítulos internos y el bloque de cita para citas. Para una foto con epígrafe: insertá la imagen y escribí en su título «Epígrafe | Crédito».'
+      - { name: location, label: Lugar, widget: string, required: false, hint: 'Ciudad desde donde se informa. Ej.: Artigas.' }
+      - { name: tags, label: Etiquetas, widget: list, required: false, default: [], hint: 'Separadas por comas. Ej.: frontera, UTU, transporte.' }
+      - { name: video, label: Video de YouTube, widget: string, required: false, pattern: ['^https://', 'Debe comenzar con https://'], hint: 'Enlace del video (YouTube). Se muestra con reproductor.' }
+      - { name: audio, label: Audio (podcast), widget: file, required: false, hint: 'Subí un MP3/M4A o pegá un enlace https:// a un audio.' }
+      - name: sources
+        label: Fuentes y referencias
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.title}}'
+        fields:
+          - { name: title, label: Descripción de la fuente, widget: string }
+          - { name: url, label: Enlace, widget: string, required: false, pattern: ['^https?://', 'Debe ser un enlace http(s)://'] }
+      - { name: correction, label: Corrección, widget: text, required: false, hint: 'Si corregiste un error, explicá qué cambió. Se muestra en un recuadro visible.' }
+      - name: seo
+        label: SEO y redes sociales
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - { name: title, label: Título para buscadores, widget: string, required: false, maxlength: 70 }
+          - { name: description, label: Descripción para buscadores, widget: text, required: false, maxlength: 170 }
+          - { name: image, label: Imagen para redes (1200×630), widget: image, required: false }
+          - { name: canonical, label: URL canónica, widget: string, required: false, hint: 'Solo si la nota se publicó originalmente en otro sitio.' }
+          - { name: noindex, label: Ocultar a buscadores, widget: boolean, required: false, default: false }
+
+  # ---------------------------------------------------------------------------
+  - name: secciones
+    label: Secciones
+    label_singular: Sección
+    description: Secciones del medio. El nombre del archivo es la dirección (janomedia.lat/nombre/).
+    icon: category
+    folder: src/content/secciones
+    extension: json
+    format: json
+    create: true
+    delete: true
+    publish_mode: simple
+    identifier_field: name
+    slug: '{{name}}'
+    summary: '{{order}}. {{name}}'
+    sortable_fields: [order, name]
+    media_folder: /public/media/secciones
+    public_folder: /media/secciones
+    fields:
+      - { name: name, label: Nombre, widget: string }
+      - { name: description, label: Descripción, widget: text, required: false }
+      - { name: color, label: Color de identidad, widget: color, default: '#E8590C', hint: 'Color que identifica la sección en menús, tarjetas y bloques.' }
+      - { name: order, label: Orden en el menú, widget: number, value_type: int, default: 50 }
+      - { name: menu, label: Mostrar en el menú, widget: boolean, default: true }
+      - { name: home, label: Mostrar bloque en la portada, widget: boolean, default: true }
+      - name: home_layout
+        label: Diseño del bloque en portada
+        widget: select
+        default: destacada
+        options:
+          - { label: 'Una grande + lista lateral', value: destacada }
+          - { label: Grilla de tarjetas, value: grilla }
+          - { label: Lista compacta, value: lista }
+      - { name: home_count, label: Cantidad de notas en el bloque, widget: number, value_type: int, min: 2, max: 12, default: 4 }
+      - { name: image, label: Imagen de la sección, widget: image, required: false }
+
+  # ---------------------------------------------------------------------------
+  - name: autores
+    label: Autores
+    label_singular: Autor/a
+    description: Periodistas, columnistas y colaboradores. Cada uno tiene su página en janomedia.lat/autores/.
+    icon: person
+    folder: src/content/autores
+    extension: json
+    format: json
+    create: true
+    delete: true
+    publish_mode: simple
+    identifier_field: name
+    slug: '{{name}}'
+    summary: '{{name}} · {{role}}'
+    media_folder: /public/media/autores
+    public_folder: /media/autores
+    fields:
+      - { name: name, label: Nombre, widget: string }
+      - { name: photo, label: Fotografía, widget: image, required: false, hint: 'Cuadrada, mínimo 400×400 px.' }
+      - { name: role, label: Cargo o rol, widget: string, required: false, hint: 'Ej.: Periodista, Columnista, Editora de Cultura.' }
+      - { name: specialty, label: Especialidad, widget: string, required: false }
+      - { name: bio, label: Biografía, widget: text, required: false }
+      - { name: email, label: Correo público, widget: string, required: false }
+      - { name: team, label: Mostrar en «Equipo editorial», widget: boolean, default: true }
+      - { name: order, label: Orden en el equipo, widget: number, value_type: int, default: 50 }
+      - name: social
+        label: Redes sociales
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - { name: x, label: X (Twitter), widget: string, required: false }
+          - { name: instagram, label: Instagram, widget: string, required: false }
+          - { name: facebook, label: Facebook, widget: string, required: false }
+          - { name: linkedin, label: LinkedIn, widget: string, required: false }
+          - { name: bluesky, label: Bluesky, widget: string, required: false }
+          - { name: mastodon, label: Mastodon, widget: string, required: false }
+          - { name: web, label: Sitio web, widget: string, required: false }
+
+  # ---------------------------------------------------------------------------
+  - name: paginas
+    label: Páginas institucionales
+    label_singular: Página
+    description: Quiénes somos, Contacto, Política editorial, Aviso legal, Privacidad, Equipo editorial…
+    icon: description
+    folder: src/content/paginas
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    publish_mode: simple
+    slug: '{{title}}'
+    summary: '{{title}}'
+    sortable_fields: [order, title]
+    fields:
+      - { name: title, label: Título, widget: string }
+      - { name: description, label: Descripción breve, widget: text, required: false }
+      - { name: body, label: Contenido, widget: richtext }
+      - { name: order, label: Orden en el pie de página, widget: number, value_type: int, default: 50 }
+      - { name: footer, label: Mostrar en el pie de página, widget: boolean, default: true }
+      - { name: show_team, label: Mostrar listado del equipo, widget: boolean, default: false }
+      - { name: show_contact, label: Mostrar canales de contacto, widget: boolean, default: false }
+      - { name: updated, label: Última actualización, widget: datetime, input_timezone: America/Montevideo, required: false }
+
+  # ---------------------------------------------------------------------------
+  - name: anuncios
+    label: Publicidad
+    label_singular: Campaña
+    description: Campañas publicitarias con fechas de inicio y fin. Siempre se identifican como «Publicidad».
+    icon: campaign
+    folder: src/content/anuncios
+    extension: json
+    format: json
+    create: true
+    delete: true
+    publish_mode: simple
+    identifier_field: name
+    slug: '{{name}}'
+    summary: '{{name}} · {{advertiser}} · {{slot}}'
+    media_folder: /public/media/publicidad
+    public_folder: /media/publicidad
+    fields:
+      - { name: name, label: Nombre de la campaña, widget: string }
+      - { name: advertiser, label: Anunciante, widget: string }
+      - name: slot
+        label: Ubicación
+        widget: select
+        options:
+          - { label: 'Portada (entre bloques)', value: portada }
+          - { label: 'Final de cada nota', value: articulo }
+      - { name: image, label: Imagen, widget: image, hint: 'Recomendado: 970×250 px o 728×90 px.' }
+      - { name: alt, label: Texto alternativo, widget: string }
+      - { name: url, label: Enlace (https://), widget: string, required: false, pattern: ['^https://', 'Debe comenzar con https://'] }
+      - { name: enabled, label: Activa, widget: boolean, default: true }
+      - { name: start, label: Desde, widget: datetime, input_timezone: America/Montevideo, required: false }
+      - { name: end, label: Hasta (inclusive), widget: datetime, input_timezone: America/Montevideo, required: false }
+
+  # ---------------------------------------------------------------------------
+  - name: ajustes
+    label: Portada y ajustes
+    icon: settings
+    publish_mode: simple
+    files:
+      - name: portada
+        label: Portada (decisiones editoriales)
+        file: src/content/ajustes/portada.json
+        format: json
+        fields:
+          - name: lead
+            label: Noticia principal
+            widget: relation
+            collection: noticias
+            value_field: '{{slug}}'
+            search_fields: [title]
+            display_fields: [title]
+            required: false
+            hint: 'Vacío = se usa la última noticia marcada como «Destacada» (o la más reciente).'
+          - name: secondary
+            label: Noticias secundarias (junto a la principal)
+            widget: relation
+            collection: noticias
+            value_field: '{{slug}}'
+            search_fields: [title]
+            display_fields: [title]
+            multiple: true
+            max: 3
+            required: false
+          - name: featured
+            label: Franja «Destacadas» (fijadas)
+            widget: relation
+            collection: noticias
+            value_field: '{{slug}}'
+            search_fields: [title]
+            display_fields: [title]
+            multiple: true
+            max: 4
+            required: false
+            hint: 'Notas que deben permanecer destacadas aunque se publiquen novedades. Se completa con las marcadas como «Destacada».'
+          - name: recommended
+            label: Recomendadas por la redacción (barra lateral)
+            widget: relation
+            collection: noticias
+            value_field: '{{slug}}'
+            search_fields: [title]
+            display_fields: [title]
+            multiple: true
+            max: 5
+            required: false
+          - { name: latest_count, label: Cantidad en «Últimas noticias», widget: number, value_type: int, min: 3, max: 30, default: 8 }
+          - { name: opinion_count, label: Cantidad en «Opinión», widget: number, value_type: int, min: 0, max: 12, default: 4 }
+          - name: section_blocks
+            label: Bloques de secciones (orden en la portada)
+            widget: list
+            required: false
+            hint: 'Vacío = se muestran todas las secciones marcadas «Mostrar bloque en la portada», en el orden del menú.'
+            summary: '{{fields.section}}'
+            fields:
+              - { name: section, label: Sección, widget: relation, collection: secciones, value_field: '{{slug}}', search_fields: [name], display_fields: [name] }
+              - { name: count, label: Cantidad de notas (opcional), widget: number, value_type: int, min: 2, max: 12, required: false }
+
+      - name: envivo
+        label: Transmisión en vivo
+        file: src/content/ajustes/envivo.json
+        format: json
+        fields:
+          - name: status
+            label: Estado
+            widget: select
+            default: 'off'
+            options:
+              - { label: Apagada (no se muestra), value: 'off' }
+              - { label: Programada (se anuncia), value: scheduled }
+              - { label: EN VIVO ahora, value: live }
+              - { label: Finalizada, value: ended }
+          - { name: title, label: Nombre del programa, widget: string, required: false }
+          - { name: description, label: Descripción, widget: text, required: false }
+          - { name: url, label: Enlace de YouTube, widget: string, required: false }
+          - { name: start, label: Fecha y hora de inicio (hora de Uruguay), widget: datetime, input_timezone: America/Montevideo, required: false }
+
+      - name: sitio
+        label: Datos del sitio, redes y servicios
+        file: src/content/ajustes/sitio.json
+        format: json
+        fields:
+          - { name: name, label: Nombre del medio, widget: string }
+          - { name: tagline, label: Lema, widget: string }
+          - { name: motto, label: Frase del pie de página, widget: string, required: false }
+          - { name: description, label: Descripción (buscadores y redes), widget: text }
+          - { name: location, label: Ubicación, widget: string }
+          - { name: contact_email, label: Correo de contacto, widget: string, required: false }
+          - { name: whatsapp_channel, label: Enlace del canal de WhatsApp, widget: string, required: false }
+          - name: social
+            label: Redes sociales (enlaces completos https://)
+            widget: object
+            fields:
+              - { name: instagram, label: Instagram, widget: string, required: false }
+              - { name: facebook, label: Facebook, widget: string, required: false }
+              - { name: x, label: X (Twitter), widget: string, required: false }
+              - { name: youtube, label: YouTube, widget: string, required: false }
+              - { name: tiktok, label: TikTok, widget: string, required: false }
+              - { name: spotify, label: Spotify, widget: string, required: false }
+              - { name: bluesky, label: Bluesky, widget: string, required: false }
+              - { name: threads, label: Threads, widget: string, required: false }
+          - { name: default_image, label: Imagen por defecto para redes, widget: image }
+          - name: newsletter
+            label: Boletín (newsletter)
+            widget: object
+            collapsed: true
+            hint: 'Requiere una cuenta gratuita en un servicio de envíos (por ejemplo Buttondown). Ver docs/SERVICIOS.md.'
+            fields:
+              - { name: enabled, label: Activar formulario, widget: boolean, default: false }
+              - { name: title, label: Título, widget: string, required: false }
+              - { name: description, label: Descripción, widget: text, required: false }
+              - { name: action_url, label: URL del formulario del proveedor (https://), widget: string, required: false }
+              - { name: email_field, label: Nombre del campo de correo, widget: string, default: email }
+          - name: analytics
+            label: Estadísticas
+            widget: object
+            collapsed: true
+            fields:
+              - { name: goatcounter_code, label: Código de GoatCounter, widget: string, required: false, hint: 'Ej.: si tu panel es https://janomedia.goatcounter.com, el código es «janomedia».' }
+          - name: weather
+            label: Clima
+            widget: object
+            collapsed: true
+            fields:
+              - { name: enabled, label: Mostrar clima, widget: boolean, default: true }
+              - { name: place, label: Localidad, widget: string, default: Artigas }
+              - { name: latitude, label: Latitud, widget: number, value_type: float, default: -30.4 }
+              - { name: longitude, label: Longitud, widget: number, value_type: float, default: -56.47 }

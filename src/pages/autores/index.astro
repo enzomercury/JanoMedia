@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Avatar from '../../components/Avatar.astro';
+import { authorUrl, getArticles } from '../../lib/content';
+const authors = (await getCollection('autores')).sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name, 'es'));
+const articles = await getArticles();
+const count = (id: string) => articles.filter((a) => a.data.authors.includes(id)).length;
+---
+<Base title="Autores y colaboradores" description="Periodistas, columnistas y colaboradores de JANO Media.">
+  <div class="container">
+    <header class="page-header">
+      <div class="kicker">JANO Media</div>
+      <h1 class="headline">Autores y colaboradores</h1>
+    </header>
+    <div class="team-grid">
+      {authors.map((a) => (
+        <div class="team-card">
+          <Avatar author={a} size={64} />
+          <div>
+            <a href={authorUrl(a)}><strong>{a.data.name}</strong></a>
+            <div class="meta">{a.data.role}{a.data.specialty ? ` · ${a.data.specialty}` : ''}</div>
+            <div class="meta">{count(a.id)} publicaciones</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</Base>

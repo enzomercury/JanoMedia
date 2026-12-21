@@ -1,0 +1,11 @@
+{
+  "name": "Ambiente",
+  "description": "Agua, clima, territorio, producción y bienes comunes.",
+  "color": "#558B2F",
+  "order": 11,
+  "menu": true,
+  "home": true,
+  "home_layout": "grilla",
+  "home_count": 4,
+  "image": ""
+}

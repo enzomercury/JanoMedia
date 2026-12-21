@@ -1,0 +1,11 @@
+{
+  "name": "Uruguay",
+  "description": "Actualidad nacional: política, territorio, instituciones y vida cotidiana en todo el país, con especial atención al interior y la frontera.",
+  "color": "#1F4E9E",
+  "order": 1,
+  "menu": true,
+  "home": true,
+  "home_layout": "destacada",
+  "home_count": 4,
+  "image": ""
+}

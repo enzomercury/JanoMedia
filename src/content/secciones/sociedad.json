@@ -1,0 +1,11 @@
+{
+  "name": "Sociedad",
+  "description": "Derechos, comunidades, salud, vivienda, géneros y convivencia.",
+  "color": "#6A1B9A",
+  "order": 6,
+  "menu": true,
+  "home": true,
+  "home_layout": "grilla",
+  "home_count": 4,
+  "image": ""
+}

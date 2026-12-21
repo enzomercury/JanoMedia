@@ -1,0 +1,11 @@
+{
+  "name": "América Latina",
+  "description": "La región desde adentro: procesos políticos, movimientos sociales y transformaciones en el continente.",
+  "color": "#2E7D32",
+  "order": 2,
+  "menu": true,
+  "home": true,
+  "home_layout": "destacada",
+  "home_count": 4,
+  "image": ""
+}

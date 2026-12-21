@@ -1,0 +1,11 @@
+{
+  "name": "Tecnología",
+  "description": "Inteligencia artificial, plataformas, datos y sociedad digital, con mirada crítica.",
+  "color": "#0277BD",
+  "order": 8,
+  "menu": true,
+  "home": true,
+  "home_layout": "grilla",
+  "home_count": 4,
+  "image": ""
+}

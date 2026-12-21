@@ -1,0 +1,11 @@
+{
+  "name": "Opinión",
+  "description": "Columnas, análisis y miradas firmadas. Las opiniones expresadas son responsabilidad de sus autores.",
+  "color": "#6D4C9F",
+  "order": 10,
+  "menu": true,
+  "home": false,
+  "home_layout": "lista",
+  "home_count": 4,
+  "image": ""
+}

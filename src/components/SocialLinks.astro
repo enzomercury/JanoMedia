@@ -1,0 +1,14 @@
+---
+import { site } from '../lib/settings';
+import Icon from './Icon.astro';
+const labels: Record<string, string> = { instagram: 'Instagram', facebook: 'Facebook', x: 'X', youtube: 'YouTube', tiktok: 'TikTok', spotify: 'Spotify', bluesky: 'Bluesky', threads: 'Threads' };
+const items = Object.entries(site.social).filter(([, url]) => url && /^https:\/\//.test(url));
+const { rss = true } = Astro.props as { rss?: boolean };
+---
+<div class="social">
+  {items.map(([k, url]) => (
+    <a href={url} target="_blank" rel="noopener noreferrer me" aria-label={`JANO Media en ${labels[k] ?? k}`}><Icon name={k} /></a>
+  ))}
+  {site.whatsapp_channel && <a href={site.whatsapp_channel} target="_blank" rel="noopener noreferrer" aria-label="Canal de WhatsApp de JANO Media"><Icon name="whatsapp" /></a>}
+  {rss && <a href="/rss.xml" aria-label="Suscribirse por RSS"><Icon name="rss" /></a>}
+</div>

@@ -1,0 +1,11 @@
+{
+  "name": "Economía",
+  "description": "Trabajo, salarios, producción, precios y desigualdad: la economía que se vive en los hogares.",
+  "color": "#00695C",
+  "order": 5,
+  "menu": true,
+  "home": true,
+  "home_layout": "lista",
+  "home_count": 4,
+  "image": ""
+}

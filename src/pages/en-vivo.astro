@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import VideoEmbed from '../components/VideoEmbed.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { getArticles } from '../lib/content';
+import { envivo } from '../lib/settings';
+const { status, title, description, url, start } = envivo;
+const media = (await getArticles()).filter((a) => a.data.format === 'podcast' || a.data.format === 'video' || a.data.video || a.data.audio).slice(0, 6);
+const startDate = start ? new Date(`${start.length === 16 ? start + ':00' : start}${/[zZ]|[+-]\d\d:?\d\d$/.test(start) ? '' : '-03:00'}`) : null;
+const whenText = startDate && !isNaN(startDate.getTime()) ? new Intl.DateTimeFormat('es-UY', { timeZone: 'America/Montevideo', dateStyle: 'full', timeStyle: 'short' }).format(startDate) : '';
+---
+<Base title={title ? `En vivo: ${title}` : 'En vivo'} description={description || 'Transmisiones en vivo, podcasts y videos de JANO Media.'}>
+  <div class="container">
+    <header class="page-header">
+      <div class="kicker">{status === 'live' ? '● En vivo ahora' : status === 'scheduled' ? 'Próxima emisión' : 'Transmisiones'}</div>
+      <h1 class="headline">{title || 'JANO en vivo'}</h1>
+      {description && <p class="desc">{description}</p>}
+      {status === 'scheduled' && whenText && <p class="meta" style="font-size:1rem">Comienza: {whenText} (hora de Uruguay)</p>}
+    </header>
+    {(status === 'live' || status === 'scheduled') && url ? (
+      <VideoEmbed url={url} title={title || 'Transmisión'} live={status === 'live'} />
+    ) : (
+      <div class="empty-state"><p>No hay ninguna transmisión activa en este momento.</p></div>
+    )}
+    {media.length > 0 && (
+      <section class="home-section">
+        <div class="section-title"><h2>Podcasts y videos</h2></div>
+        <div class="list-grid">{media.map((a) => <ArticleCard article={a} />)}</div>
+      </section>
+    )}
+  </div>
+</Base>
