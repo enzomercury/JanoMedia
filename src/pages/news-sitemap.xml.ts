@@ -12,7 +12,7 @@ export async function GET() {
 ${items
   .map(
     (a) => `  <url>
-    <loc>${SITE_URL}${articleUrl(a)}</loc>
+    <loc>${new URL(articleUrl(a), SITE_URL).href}</loc>
     <news:news>
       <news:publication><news:name>${esc(site.name)}</news:name><news:language>es</news:language></news:publication>
       <news:publication_date>${a.data.date.toISOString()}</news:publication_date>

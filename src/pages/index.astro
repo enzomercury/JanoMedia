@@ -1,4 +1,5 @@
 ---
+import { u } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import Avatar from '../components/Avatar.astro';
@@ -17,7 +18,7 @@ const authors = await getAuthorsMap();
 const { lead, secondary, featured, opinion, latest, recommended, blocks } = home;
 const showLive = envivo.status === 'live' && envivo.url;
 const dayMs = 20 * 3600e3;
-const opinionHref = (await getSectionMap()).has('opinion') ? '/opinion/' : '/archivo/';
+const opinionHref = (await getSectionMap()).has('opinion') ? u('/opinion/') : u('/archivo/');
 ---
 <Base>
   <div class="container">
@@ -25,7 +26,7 @@ const opinionHref = (await getSectionMap()).has('opinion') ? '/opinion/' : '/arc
 
     {showLive && (
       <section class="home-section" aria-labelledby="live-title">
-        <div class="section-title" style="--accent:var(--live)"><h2 id="live-title">En vivo: {envivo.title}</h2><a class="more" href="/en-vivo/">Ir a la transmisión →</a></div>
+        <div class="section-title" style="--accent:var(--live)"><h2 id="live-title">En vivo: {envivo.title}</h2><a class="more" href={u('/en-vivo/')}>Ir a la transmisión →</a></div>
         <VideoEmbed url={envivo.url} title={envivo.title} live />
       </section>
     )}
@@ -33,7 +34,7 @@ const opinionHref = (await getSectionMap()).has('opinion') ? '/opinion/' : '/arc
     {!lead && (
       <div class="empty-state" style="margin-top:2rem">
         <p><strong>Todavía no hay publicaciones.</strong></p>
-        <p>Ingresá al panel en <a href="/admin/">/admin/</a> para publicar la primera noticia.</p>
+        <p>Ingresá al panel en <a href={u('/admin/')}>/admin/</a> para publicar la primera noticia.</p>
       </div>
     )}
 
@@ -64,7 +65,7 @@ const opinionHref = (await getSectionMap()).has('opinion') ? '/opinion/' : '/arc
     <div class="layout-main-aside home-section">
       <div class="cols-latest-opinion">
         <section aria-labelledby="latest-title">
-          <div class="section-title"><h2 id="latest-title">Últimas noticias</h2><a class="more" href="/archivo/">Archivo →</a></div>
+          <div class="section-title"><h2 id="latest-title">Últimas noticias</h2><a class="more" href={u('/archivo/')}>Archivo →</a></div>
           {latest.length ? (
             <div class="latest-list">
               {latest.map((a) => (

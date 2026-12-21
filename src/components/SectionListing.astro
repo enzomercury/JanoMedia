@@ -1,4 +1,5 @@
 ---
+import { u } from '../lib/url';
 import ArticleCard from './ArticleCard.astro';
 import Pagination from './Pagination.astro';
 import type { Article, Section } from '../lib/content';
@@ -26,5 +27,5 @@ const [first, ...rest] = items;
       </div>
     </>
   )}
-  <Pagination base={`/${section.id}/`} page={page} totalPages={totalPages} />
+  <Pagination base={u(`/${section.id}/`)} page={page} totalPages={totalPages} />
 </div>

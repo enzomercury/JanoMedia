@@ -1,4 +1,5 @@
 ---
+import { u } from '../lib/url';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -21,7 +22,7 @@ const p = Astro.props;
 const pageTitle = p.title ? `${p.title} | ${site.name}` : `${site.name} — ${site.tagline}`;
 const description = (p.description || site.description).slice(0, 300);
 const canonical = p.canonical || new URL(Astro.url.pathname, SITE_URL).href;
-const image = new URL(p.image || site.default_image, SITE_URL).href;
+const image = new URL(u(p.image || site.default_image), SITE_URL).href;
 const org = {
   '@context': 'https://schema.org',
   '@type': 'NewsMediaOrganization',
@@ -61,12 +62,12 @@ const gc = site.analytics.goatcounter_code;
     <link rel="canonical" href={canonical} />
     {p.noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />}
     <meta name="theme-color" content="#14110F" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="alternate" type="application/rss+xml" title={`${site.name} — Últimas publicaciones`} href="/rss.xml" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={u('/favicon-32.png')} sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href={u('/apple-touch-icon.png')} />
+    <link rel="manifest" href={u('/manifest.webmanifest')} />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} — Últimas publicaciones`} href={u('/rss.xml')} />
+    <link rel="sitemap" href={u('/sitemap-index.xml')} />
 
     <meta property="og:site_name" content={site.name} />
     <meta property="og:locale" content="es_UY" />

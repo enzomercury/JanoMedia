@@ -3,6 +3,7 @@
 //    tomada del "título" de la imagen: ![texto alternativo](ruta "Epígrafe | Crédito").
 // 2) Los enlaces externos se abren con rel="noopener noreferrer".
 // 3) Las imágenes del cuerpo se cargan de forma diferida.
+// 4) Las rutas internas ("/media/…") reciben el prefijo de publicación (opción `base`).
 
 function walk(node, fn, parent = null, index = null) {
   fn(node, parent, index);
@@ -14,9 +15,13 @@ function walk(node, fn, parent = null, index = null) {
 const escapeHtml = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-export function remarkFigures() {
+export function remarkFigures(options = {}) {
+  const base = String(options.base || '').replace(/\/+$/, '');
+  const withBase = (url) =>
+    base && typeof url === 'string' && url.startsWith('/') && !url.startsWith('//') && !url.startsWith(`${base}/`) ? `${base}${url}` : url;
   return (tree) => {
     walk(tree, (node, parent, index) => {
+      if ((node.type === 'image' || node.type === 'link') && node.url) node.url = withBase(node.url);
       if (node.type === 'link' && /^https?:\/\//.test(node.url) && !node.url.includes('janomedia.lat')) {
         node.data = node.data || {};
         node.data.hProperties = { ...(node.data.hProperties || {}), target: '_blank', rel: 'noopener noreferrer' };

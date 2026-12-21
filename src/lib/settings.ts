@@ -82,5 +82,6 @@ export const site = parse(sitioSchema, sitioRaw, 'sitio.json');
 export const portada = parse(portadaSchema, portadaRaw, 'portada.json');
 export const envivo = parse(envivoSchema, envivoRaw, 'envivo.json');
 
-export const SITE_URL = 'https://janomedia.lat';
+// URL pública completa, sin barra final (p. ej. https://janomedia.lat). Se toma de astro.config.mjs.
+export const SITE_URL = new URL(import.meta.env.BASE_URL, import.meta.env.SITE).href.replace(/\/+$/, '');
 export const TIMEZONE = 'America/Montevideo';

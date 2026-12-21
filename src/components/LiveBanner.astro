@@ -1,4 +1,5 @@
 ---
+import { u } from '../lib/url';
 import { envivo } from '../lib/settings';
 const { status, title, start } = envivo;
 const show = status === 'live' || status === 'scheduled';
@@ -13,7 +14,7 @@ const whenText = when && !isNaN(when.getTime())
       <span class="live-dot" aria-hidden="true"></span>
       <strong>{status === 'live' ? 'EN VIVO' : 'PRÓXIMA EMISIÓN'}</strong>
       <span>{title}{status === 'scheduled' && whenText ? ` — ${whenText} h` : ''}</span>
-      <a href="/en-vivo/">{status === 'live' ? 'Ver ahora' : 'Más información'}</a>
+      <a href={u('/en-vivo/')}>{status === 'live' ? 'Ver ahora' : 'Más información'}</a>
     </div>
   </div>
 )}

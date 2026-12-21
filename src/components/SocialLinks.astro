@@ -1,4 +1,5 @@
 ---
+import { u } from '../lib/url';
 import { site } from '../lib/settings';
 import Icon from './Icon.astro';
 const labels: Record<string, string> = { instagram: 'Instagram', facebook: 'Facebook', x: 'X', youtube: 'YouTube', tiktok: 'TikTok', spotify: 'Spotify', bluesky: 'Bluesky', threads: 'Threads' };
@@ -10,5 +11,5 @@ const { rss = true } = Astro.props as { rss?: boolean };
     <a href={url} target="_blank" rel="noopener noreferrer me" aria-label={`JANO Media en ${labels[k] ?? k}`}><Icon name={k} /></a>
   ))}
   {site.whatsapp_channel && <a href={site.whatsapp_channel} target="_blank" rel="noopener noreferrer" aria-label="Canal de WhatsApp de JANO Media"><Icon name="whatsapp" /></a>}
-  {rss && <a href="/rss.xml" aria-label="Suscribirse por RSS"><Icon name="rss" /></a>}
+  {rss && <a href={u('/rss.xml')} aria-label="Suscribirse por RSS"><Icon name="rss" /></a>}
 </div>

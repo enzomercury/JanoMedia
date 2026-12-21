@@ -1,4 +1,5 @@
 ---
+import { u } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import { getArticles } from '../lib/content';
@@ -9,7 +10,7 @@ const latest = (await getArticles()).slice(0, 3);
     <header class="page-header">
       <div class="kicker">Error 404</div>
       <h1 class="headline">Esta puerta no lleva a ningún lado</h1>
-      <p class="desc">La página que buscás no existe o cambió de dirección. Probá con el <a href="/buscar/" style="text-decoration:underline">buscador</a> o volvé a la <a href="/" style="text-decoration:underline">portada</a>.</p>
+      <p class="desc">La página que buscás no existe o cambió de dirección. Probá con el <a href={u('/buscar/')} style="text-decoration:underline">buscador</a> o volvé a la <a href={u('/')} style="text-decoration:underline">portada</a>.</p>
     </header>
     {latest.length > 0 && <div class="grid-3">{latest.map((a) => <ArticleCard article={a} />)}</div>}
   </div>

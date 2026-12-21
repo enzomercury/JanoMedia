@@ -1,4 +1,5 @@
 ---
+import { u } from '../../lib/url';
 // Página individual de noticia: /seccion/titulo-de-la-noticia/
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
@@ -29,7 +30,7 @@ const url = new URL(articleUrl(article), SITE_URL).href;
 const minutes = readingTime(article.body);
 const description = d.seo?.description || summary(article, 200);
 const image = d.seo?.image || d.image?.src || undefined;
-const absImage = new URL(image || site.default_image, SITE_URL).href;
+const absImage = new URL(u(image || site.default_image), SITE_URL).href;
 const isOpinionPiece = d.format === 'opinion' || d.format === 'columna';
 const schemaType = isOpinionPiece ? 'OpinionNewsArticle' : d.format === 'analisis' ? 'AnalysisNewsArticle' : d.format === 'investigacion' ? 'ReportageNewsArticle' : 'NewsArticle';
 
@@ -104,7 +105,7 @@ const jsonld = [
 
     {d.image?.src && (
       <figure class="article-hero">
-        <img src={d.image.src} alt={d.image.alt || ''} loading="eager" fetchpriority="high" decoding="async" width="1600" height="900" data-pagefind-meta="image[src], image_alt[alt]" />
+        <img src={u(d.image.src)} alt={d.image.alt || ''} loading="eager" fetchpriority="high" decoding="async" width="1600" height="900" data-pagefind-meta="image[src], image_alt[alt]" />
         {(d.image.caption || d.image.credit) && (
           <figcaption>{d.image.caption && <span class="caption">{d.image.caption}</span>}{d.image.credit && <> <span class="credit">{d.image.credit}</span></>}</figcaption>
         )}
@@ -116,7 +117,7 @@ const jsonld = [
       {d.audio && (
         <div class="box" style="margin-bottom:1.5rem">
           <h2>Escuchar</h2>
-          <audio class="audio-player" controls preload="none" src={d.audio}><a href={d.audio}>Descargar el audio</a></audio>
+          <audio class="audio-player" controls preload="none" src={u(d.audio)}><a href={u(d.audio)}>Descargar el audio</a></audio>
         </div>
       )}
       {headings.filter((h) => h.depth === 2).length >= 3 && (
@@ -153,7 +154,7 @@ const jsonld = [
             </div>
           </aside>
         ))}
-        <p class="meta" data-pagefind-ignore>¿Encontraste un error? Consultá nuestra <a href="/politica-editorial/#correcciones">política de correcciones</a>.</p>
+        <p class="meta" data-pagefind-ignore>¿Encontraste un error? Consultá nuestra <a href={u('/politica-editorial/#correcciones')}>política de correcciones</a>.</p>
       </div>
     </div>
   </article>

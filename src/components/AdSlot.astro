@@ -1,4 +1,5 @@
 ---
+import { u } from '../lib/url';
 // Espacio publicitario. Las campañas se cargan desde el CMS (colección Publicidad).
 // Las fechas se verifican al compilar y también en el navegador, para que una
 // campaña vencida desaparezca aunque el sitio no se haya vuelto a compilar.
@@ -15,9 +16,9 @@ const ads = (await getAds()).filter(
     {ads.map((a) => (
       <div data-ad data-start={a.data.start?.toISOString() ?? ''} data-end={a.data.end ? new Date(a.data.end.getTime() + 864e5).toISOString() : ''} hidden>
         {a.data.url ? (
-          <a href={a.data.url} target="_blank" rel="sponsored noopener noreferrer"><img src={a.data.image} alt={a.data.alt} loading="lazy" /></a>
+          <a href={a.data.url} target="_blank" rel="sponsored noopener noreferrer"><img src={u(a.data.image)} alt={a.data.alt} loading="lazy" /></a>
         ) : (
-          <img src={a.data.image} alt={a.data.alt} loading="lazy" />
+          <img src={u(a.data.image)} alt={a.data.alt} loading="lazy" />
         )}
       </div>
     ))}
