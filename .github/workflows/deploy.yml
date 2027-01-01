@@ -38,7 +38,7 @@ jobs:
       # Dirección pública según la configuración de Pages: https://janomedia.lat cuando el dominio
       # propio está configurado; si no, https://enzomercury.github.io/JanoMedia.
       - id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: Compilar sitio e índice de búsqueda
         run: npm run build
         env:
